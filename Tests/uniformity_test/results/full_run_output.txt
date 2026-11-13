@@ -1,0 +1,94 @@
+
+=== 3-cycle, A, swaps only  ->  NOT uniform (as expected)
+  allowed graphs           2
+  samples                  400
+  never reached            1
+  outside allowed set      0
+  min/expected             0
+  max/expected             2
+  TV distance              0.5
+  chi2                     400
+  df                       1
+  p-value                  5.507e-89
+  rejected moves           1
+  seconds                  0.03935
+
+=== 3-cycle, A, swaps + 3-cycle reorientation  ->  uniform (as expected)
+  allowed graphs           2
+  samples                  400
+  never reached            0
+  outside allowed set      0
+  min/expected             0.97
+  max/expected             1.03
+  TV distance              0.015
+  chi2                     0.36
+  df                       1
+  p-value                  0.5485
+  rejected moves           0.5085
+  seconds                  0.05073
+
+=== 6 nodes, A (correct: rejected = stay)  ->  uniform (as expected)
+  allowed graphs           795
+  samples                  159000
+  never reached            0
+  outside allowed set      0
+  min/expected             0.81
+  max/expected             1.22
+  TV distance              0.02721
+  chi2                     750.5
+  df                       794
+  p-value                  0.8634
+  rejected moves           0.3895
+  seconds                  50.41
+
+=== 6 nodes, A (not correct: retry until valid)  ->  NOT uniform (as expected)
+  allowed graphs           795
+  samples                  159000
+  never reached            0
+  outside allowed set      0
+  min/expected             0.735
+  max/expected             1.255
+  TV distance              0.03453
+  chi2                     1208
+  df                       794
+  p-value                  1.101e-19
+  rejected moves           0
+  seconds                  81.12
+
+=== 6 nodes, B (mutual pairs kept)  ->  uniform (as expected)
+  allowed graphs           114
+  samples                  22800
+  never reached            0
+  outside allowed set      0
+  min/expected             0.84
+  max/expected             1.17
+  TV distance              0.02632
+  chi2                     97.76
+  df                       113
+  p-value                  0.8458
+  rejected moves           0.6875
+  rejected by merge rule   0.5032
+  seconds                  10.76
+
+=== 7 nodes, B (mutual pairs kept)  ->  uniform (as expected)
+  allowed graphs           1224
+  samples                  244800
+  never reached            0
+  outside allowed set      0
+  min/expected             0.8
+  max/expected             1.245
+  TV distance              0.02794
+  chi2                     1207
+  df                       1223
+  p-value                  0.6248
+  rejected moves           0.5691
+  rejected by merge rule   0.4009
+  seconds                  150.6
+
+=== SUMMARY
+  3-cycle, A, swaps only                           NOT uniform  p=5.51e-89  never reached=1  (as expected)
+  3-cycle, A, swaps + 3-cycle reorientation        uniform      p=0.549  never reached=0  (as expected)
+  6 nodes, A (correct: rejected = stay)            uniform      p=0.863  never reached=0  (as expected)
+  6 nodes, A (not correct: retry until valid)      NOT uniform  p=1.1e-19  never reached=0  (as expected)
+  6 nodes, B (mutual pairs kept)                   uniform      p=0.846  never reached=0  (as expected)
+  7 nodes, B (mutual pairs kept)                   uniform      p=0.625  never reached=0  (as expected)

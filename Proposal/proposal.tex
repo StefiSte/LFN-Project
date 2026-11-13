@@ -1,0 +1,187 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\paragraph}{0pt}{3pt}{0.6em}
+\setlist{nosep,leftmargin=*}
+\setlength{\parskip}{2pt}
+
+% Red placeholders: delete each \todo{...} once you have written that part.
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+% =====================================================================
+% RULES FROM THE COURSE SLIDES
+% - Max 2 pages + references, containing: title, motivation (question, data),
+%   method (computational problem, algorithms, ...), intended experiments
+%   (implementation, machine for experiments, ...).
+% - "The actual proposal must be much more elaborate" than the examples
+%   in the slides: give concrete details (dataset sizes, algorithms, how
+%   you will compare results).
+% - One additional page with (missing = 0 points):
+%   (1) detailed contribution of each member, with the fraction of work;
+%   (2) whether you used AI tools and in which part of the process.
+% Check the page count after compiling: the References heading must start
+% on page 2 at the latest.
+% =====================================================================
+
+\title{\vspace{-1.6cm}\textbf{What Kind of Relationship Is This? Testing Classic Triad Theories on Online Networks, Exactly and Approximately}\\[2pt]
+\large Learning from Networks -- Project Proposal}
+\author{Marco Bruno \and Eduardo Pane \and Stefano Zanon}
+\date{\vspace{-0.6cm}}
+
+\begin{document}
+\maketitle
+\vspace{-0.4cm}
+
+%=====================================================================
+\section{Motivation}
+%=====================================================================
+% Why is this interesting? What is already known (cite 2-4 papers)?
+% What gap or open question does your project address?
+%\todo{Context and motivation: why the topic matters and what is already known. Example citation: \cite{easley2010}.}
+Sociologists in the 1970s (Davis, Holland \& Leinhardt) \cite{holland1976local} believed a lot about a group's structure can be seen in groups of three.
+They analysed all possible triads of nodes in networks, basically introducing the concept of motifs (of 3 nodes) well before their actual formalization in 2002 \cite{milo2002motifs}.
+Our aim is to study which possible 3-node motifs are statistically significant in social networks (with a possible extension to 4-node motifs), thus comprehending which interaction/relationship patterns are common in human behaviour.
+Comparing graphlet counts with those of random networks, instead of just counting them, is fundamental to understand if a specific pattern is a special feature of a network rather than chance.
+As a starting point, before analysing 3-node motifs, we expect to find reciprocity between users/interactions i.e. $A \to B$ and $B \to A$, afterwards we will pivot to triads of nodes with a focus on triangles i.e. the friends of my friends tend to become my friends (triadic closure \cite{granovetter1973}) and hierarchy.
+Hierarchy means that links tend to point ``upwards'', towards users with a higher status: for example, a vote or a trust rating often goes to someone more experienced, and is often not returned \cite{leskovec2010signed}.
+If this holds, transitive triads ($A \to B$, $B \to C$, $A \to C$) should be common, while cyclic triads ($A \to B \to C \to A$) should be rarer than in random networks, since in a cycle nobody can be ``above'' everyone else.
+Compared to the original (old) studies which used small groups of people, we resort to much bigger networks, where relationships can be of different kinds: communicating, voting, trusting or following.
+While obtaining exact solutions on small networks in a reasonable amount of time is trivial, larger ones require more carefulness: every network has to be counted once, plus an adequate number of times its random versions.
+For this reason we also compare exact counting with faster approximate methods, to see if both approaches lead to the same conclusions.
+
+% State your research questions explicitly. 2-3 questions is a good number.
+\begin{enumerate}[label=\textbf{RQ\arabic*.}]
+  \item \textbf{Social theories.} Which 3-node patterns appear more (or less) often than in random networks, and do they match what reciprocity, triadic closure and hierarchy predict? Are these patterns explained by reciprocity alone, or do they reveal something about groups of three?
+  \item \textbf{Kind of relationship.} Do networks with the same kind of relationship (communication, voting, trust, following) have a similar motif ``fingerprint'', regardless of their size and platform?
+  \item \textbf{Exact vs.\ approximate counting.} How much faster is approximate counting (RAND-ESU) than exact counting (ESU) on our networks, and does it identify the same significant motifs?
+\end{enumerate}
+
+\paragraph{Data.}
+% Which dataset(s)? Where from (cite)? What are nodes and edges?
+% Size: number of nodes and edges. Any labels or attributes you will use?
+%\todo{Datasets: source, what nodes and edges represent, sizes, attributes.}
+We will use the following directed graph datasets from SNAP \cite{snap2014}:
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llp{7.4cm}rr@{}}
+\toprule
+\textbf{Network} & \textbf{Relationship} & \textbf{Edge $A \to B$} & \textbf{Nodes} & \textbf{Edges} \\
+\midrule
+email-Eu-core & communication & $A$ emailed $B$ (European research institution) & 1{,}005 & 25{,}571 \\
+CollegeMsg & communication & $A$ messaged $B$ (UC Irvine students) & 1{,}899 & 20{,}296 \\
+wiki-Vote & voting & $A$ voted in $B$'s Wikipedia admin election & 7{,}115 & 103{,}689 \\
+soc-Epinions1 & trust & $A$ trusts the reviews of $B$ on Epinions.com & 75{,}879 & 508{,}837 \\
+ego-Twitter & following & $A$ follows $B$ on Twitter & 81{,}306 & 1{,}768{,}149 \\
+\bottomrule
+\end{tabular}
+\caption{Networks used in the project.}
+\label{tab:data}
+\end{table}
+
+CollegeMsg originally contains 59{,}835 timestamped messages: we ignore time and merge repeated messages between the same two users into a single edge.
+The first three networks are small enough for exact counting, while the last two are where approximate counting matters (RQ3).
+
+
+%=====================================================================
+\section{Method}
+%=====================================================================
+% For each research question: the computational problem (defined precisely,
+% with formulas where useful), the algorithms you will use (cite them;
+% mention exact vs approximate and their complexity if relevant), and how
+% you will judge the results (ground truth, null model, comparison, ...).
+
+\paragraph{Graphlets and random graphs.}
+For each network we count the induced 3-node directed subgraphs (triads), and compare each count with $P \ge 100$ random graphs following the idea of the edge-swap method seen in class, in two different versions, which are needed in order to answer both questions of RQ1.
+\begin{itemize}
+  \item \textbf{(A)} \textbf{Standard Digraph Shuffling} \cite{berger2009uniform}: Every node keeps its in- and out-degree. At each step we sample two edges: if they form a directed path $A \to B \to C$ and $C \to A$ exists, we reverse the (induced) directed triangle, which cannot be done by swaps alone; otherwise we use the directed version of the swap ($A \to B$, $C \to D$ become $A \to D$, $C \to B$). These moves reach every graph with the same degrees, and the chain converges to the uniform distribution.
+  \item \textbf{(B)} \textbf{Digraph Shuffling that maintains the same number of $\to$ and $\rightleftarrows$}: The number of mutual pairs is also kept \cite{milo2002motifs}: we split the network into an undirected graph $M$ of mutual pairs and a directed graph $O$ of one-way links; at each step, with probability $1/2$ we swap two edges of $M$ with the undirected algorithm seen in class, otherwise we apply a move of (A) to $O$.
+\end{itemize}
+To merge them safely (merge rule), a move is rejected if a new edge connects two nodes that are already linked, in $M$ or in $O$, in either direction: this way no pair is linked twice and no new mutual pair appears.
+In both versions, rejected moves (self-loops, multiple edges, merge rule) leave the graph unchanged, which should keep the sampling uniform over the graphs the chain can reach.
+We validated both random graph models on small graphs, where all valid graphs can be enumerated: the samplers reach every graph with equal frequency (chi-square test).
+
+\paragraph{RQ1 -- Social Theories.}
+For each triad $i$ we compute the $z$-score $z_i = (N_i - \mu_i)/\sigma_i$, where $N_i$ is the real count and $\mu_i, \sigma_i$ are the mean and standard deviation over the random graphs; a triad is a motif (anti-motif) if $z_i > 2$ ($z_i < -2$).
+We then check the predictions: mutual pairs for reciprocity, closed triads for triadic closure, many transitive and few cyclic triads for hierarchy.
+Running the test with both (A) and (B) tells whether a pattern is explained by reciprocity alone (significant only with A) or reveals something about groups of three (significant with both) \cite{faust2007verylocal}.
+
+\paragraph{RQ2 -- Kind of relationship.}
+We compare networks by the correlation of their significance profiles $SP_i = z_i / \sqrt{\sum_j z_j^2}$ \cite{milo2004superfamilies}. This is useful to remove the effect of network size: motifs in larger graphs tend to have a higher $z$-score than in smaller graphs \cite{milo2004superfamilies}.
+We expect the two communication networks to be the most similar, and the voting and trust networks to share the hierarchy pattern.
+
+\paragraph{RQ3 -- Exact vs approximate counting.}
+ESU \cite{wernicke2006esu} counts all induced subgraphs exactly; RAND-ESU, from the same paper, explores each level of the ESU search tree only with a given probability and rescales the counts.
+We compare running time, relative error, and whether the motifs found in RQ1 stay the same.
+We prefer RAND-ESU to color-coding, seen in class, because the latter approximates non-induced counts of one pattern at a time.
+If ESU is too slow on the largest networks, we use G-Tries \cite{ribeiro2014gtries}, a faster exact method.
+
+%=====================================================================
+\section{Intended Experiments}
+%=====================================================================
+\paragraph{Implementation.}
+Python, using existing implementations for the more complex counting algorithms: python-igraph \cite{csardi2006igraph} for ESU and RAND-ESU, and GT-Scanner (the implementation of G-Tries) if needed.
+We implement the two random graph models and the $z$-scores ourselves; code at \todo{GitHub URL}.
+
+\paragraph{Machines.}
+Our own laptops: Intel Core i9 6-core 2.9\,GHz / 32\,GB RAM, Intel Core i5-1235U / 16\,GB RAM, Intel Core i7.
+The main cost is the $5 \times 2 \times P$ random graphs: for the two large networks we run them in parallel and, if needed, reduce $P$ or use RAND-ESU (RQ3).
+
+\paragraph{Experiments.}
+\textbf{E1}: network statistics (fraction of mutual pairs, triad counts).
+\textbf{E2}: number of swaps (we track the triad counts while swapping and choose a number well past the point where they stabilize. In the slides: $100|E|$) and rejection rate of the merge rule.
+\textbf{E3}: $z$-scores of the 13 triads with versions (A) and (B), and check of the three theories (RQ1).
+\textbf{E4}: significance profiles and their correlation heatmap (RQ2).
+\textbf{E5}: ESU vs.\ RAND-ESU: running time, relative error, and agreement of the motifs found (RQ3).
+
+\paragraph{Limitations.}
+wiki-Vote mixes votes in favour and against; for (B) we assume all valid graphs are reachable.
+
+\small
+\bibliographystyle{abbrv}
+\bibliography{refs}
+
+%=====================================================================
+\newpage
+\normalsize
+\section*{Contributions and Use of AI Tools}
+%=====================================================================
+\paragraph{Contribution of each member (work done for this proposal).}
+We discussed together which topic to choose, what datasets to use and what methods to use.
+The following table reports the work done for the proposal.
+
+\begin{center}
+\begin{tabular}{@{}p{3.2cm}p{10.2cm}r@{}}
+\toprule
+\textbf{Member} & \textbf{Contribution to the proposal} & \textbf{Fraction} \\
+\midrule
+Marco Bruno & Social theories, datasets and algorithms research + proposal review + corrections / improvements & $1/4$ \\
+Eduardo Pane & Social theories, datasets and null models research + proposal review + corrections / improvements & $1/4$ \\
+Stefano Zanon & Social theories, algorithms, datasets and null models research + proposal draft + code + final review & $1/2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The division of the future work for the project will be reported in the midterm and final reports.
+
+\paragraph{Use of AI tools.}
+We used Claude and Gemini to brainstorm possible project topics from the course material, to find datasets and related literature.
+We wrote the first draft of the motivation ourselves; the assistant reviewed it and drafted parts of the text under our supervision: we prompted the AI assistant with what we wanted to write in specific parts of the proposal, asking it to express our intent in better English.
+We then checked, discussed and edited.
+Note that we did not check line by line the code written by Claude to test the uniformity of the random graphs generators algorithms we chose to use, as it was a quick test to understand if our intuition was somewhat correct.
+To spot evident logical errors in the code, we prompted Claude again in a new chat asking for a code review. To make it look for errors, we explicitly stated that we thought that the algorithm we wrote was not correct.
+If AI coding assistants are used for the implementation, this will be declared in the midterm and final reports.
+
+\end{document}

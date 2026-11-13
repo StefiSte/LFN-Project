@@ -1,0 +1,58 @@
+\begin{thebibliography}{10}
+
+\bibitem{berger2009uniform}
+A.~Berger and M.~M{\"u}ller-Hannemann.
+\newblock Uniform sampling of undirected and directed graphs with a fixed degree sequence.
+\newblock arXiv:0912.0685, 2009.
+
+\bibitem{csardi2006igraph}
+G.~Cs{\'a}rdi and T.~Nepusz.
+\newblock The {igraph} software package for complex network research.
+\newblock {\em InterJournal, Complex Systems}, page 1695, 2006.
+
+\bibitem{faust2007verylocal}
+K.~Faust.
+\newblock Very local structure in social networks.
+\newblock {\em Sociological Methodology}, 37(1):209--256, 2007.
+
+\bibitem{granovetter1973}
+M.~S. Granovetter.
+\newblock The strength of weak ties.
+\newblock {\em American Journal of Sociology}, 78(6):1360--1380, 1973.
+
+\bibitem{holland1976local}
+P.~W. Holland and S.~Leinhardt.
+\newblock Local structure in social networks.
+\newblock {\em Sociological Methodology}, 7:1--45, 1976.
+
+\bibitem{leskovec2010signed}
+J.~Leskovec, D.~Huttenlocher, and J.~Kleinberg.
+\newblock Signed networks in social media.
+\newblock In {\em Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI)}, pages 1361--1370, 2010.
+
+\bibitem{snap2014}
+J.~Leskovec and A.~Krevl.
+\newblock {SNAP Datasets}: {Stanford} large network dataset collection.
+\newblock \url{https://snap.stanford.edu/data}, 2014.
+
+\bibitem{milo2004superfamilies}
+R.~Milo, S.~Itzkovitz, N.~Kashtan, R.~Levitt, S.~Shen-Orr, I.~Ayzenshtat, M.~Sheffer, and U.~Alon.
+\newblock Superfamilies of evolved and designed networks.
+\newblock {\em Science}, 303(5663):1538--1542, 2004.
+
+\bibitem{milo2002motifs}
+R.~Milo, S.~Shen-Orr, S.~Itzkovitz, N.~Kashtan, D.~Chklovskii, and U.~Alon.
+\newblock Network motifs: Simple building blocks of complex networks.
+\newblock {\em Science}, 298(5594):824--827, 2002.
+
+\bibitem{ribeiro2014gtries}
+P.~Ribeiro and F.~Silva.
+\newblock {G-Tries}: A data structure for storing and finding subgraphs.
+\newblock {\em Data Mining and Knowledge Discovery}, 28(2):337--377, 2014.
+
+\bibitem{wernicke2006esu}
+S.~Wernicke.
+\newblock Efficient detection of network motifs.
+\newblock {\em IEEE/ACM Transactions on Computational Biology and Bioinformatics}, 3(4):347--359, 2006.
+
+\end{thebibliography}
