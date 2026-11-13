@@ -133,11 +133,11 @@ If ESU is too slow on the largest networks, we use G-Tries \cite{ribeiro2014gtri
 %=====================================================================
 \paragraph{Implementation.}
 Python, using existing implementations for the more complex counting algorithms: python-igraph \cite{csardi2006igraph} for ESU and RAND-ESU, and GT-Scanner (the implementation of G-Tries) if needed.
-We implement the two random graph models and the $z$-scores ourselves.
+We implement the two random graph models (using \cite{berger2009uniform} as a reference) and the $z$-scores ourselves.
 
 \paragraph{Machines.}
-Our own laptops: Intel Core i9 6-core 2.9\,GHz / 32\,GB RAM, Intel Core i5-1235U / 16\,GB RAM, Intel Core i7.
-The main cost is the $5 \times 2 \times P$ random graphs: for the two large networks we run them in parallel and, if needed, reduce $P$ or use RAND-ESU (RQ3).
+Our own laptops, equipped with: Intel Core i9 6-core 2.9\,GHz / 32\,GB RAM, Intel Core i5-1235U / 16\,GB RAM, Intel Core i7 / 64\,GB RAM.
+Since we are working with 5 datasets and generate 2 different random graphs per dataset, the main cost is the $5 \times 2 \times P$ random graphs: for the two large networks we run them in parallel and, if needed, reduce $P$ or use RAND-ESU (RQ3).
 
 \paragraph{Experiments.}
 \textbf{E1}: network statistics (fraction of mutual pairs, triad counts).
@@ -147,7 +147,7 @@ The main cost is the $5 \times 2 \times P$ random graphs: for the two large netw
 \textbf{E5}: ESU vs.\ RAND-ESU: running time, relative error, and agreement of the motifs found (RQ3).
 
 \paragraph{Limitations.}
-wiki-Vote mixes votes in favour and against; for (B) we assume all valid graphs are reachable.
+wiki-Vote does not distinguish votes in favour and against, which weakens the hierarchy test on that dataset; for (B) we assume all valid graphs are reachable.
 
 \small
 \bibliographystyle{abbrv}
@@ -167,9 +167,9 @@ The following table reports the work done for the proposal.
 \toprule
 \textbf{Member} & \textbf{Contribution to the proposal} & \textbf{Fraction} \\
 \midrule
-Marco Bruno & Social theories, datasets and algorithms research + proposal review + corrections / improvements & $1/4$ \\
-Eduardo Pane & Social theories, datasets and null models research + proposal review + corrections / improvements & $1/4$ \\
-Stefano Zanon & Social theories, algorithms, datasets and null models research + proposal draft + code + final review & $1/2$ \\
+Marco Bruno & Social theories, datasets and algorithms research + proposal review & $1/4$ \\
+Eduardo Pane & Social theories, datasets and null models research + proposal review & $1/4$ \\
+Stefano Zanon & Social theories, algorithms, datasets and null models research + proposal draft + test code + review & $1/2$ \\
 \bottomrule
 \end{tabular}
 \end{center}
