@@ -428,3 +428,11 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Python project data and local test outputs
+.pytest_cache/
+.ruff_cache/
+data/*.txt
+data/*.gz
+results/_baseline/
+results/_check/
