@@ -1,0 +1,31 @@
+CollegeMsg: 1899 nodi, 20296 archi diretti
+
+ESU (esatto) in 1.15 s
+  030T: 1962
+  030C: 66
+  300: 2491
+
+RAND-ESU p = (1, 1, 0.5)  (frazione dell'albero = 0.5), 50 run, tempo medio 1.053 s (RAND-ESU 1.1 volte più veloce di ESU)
+  030T: esatto  1962 | media stime   1962.1 (+0.0%) | errore medio di una run   1.8% | dev. std    43.7 | min 1838, max 2044
+  030C: esatto    66 | media stime     66.1 (+0.1%) | errore medio di una run   9.7% | dev. std     7.9 | min 50, max 82
+  300: esatto  2491 | media stime   2498.1 (+0.3%) | errore medio di una run   1.5% | dev. std    45.6 | min 2366, max 2582
+
+RAND-ESU p = (1, 1, 0.1)  (frazione dell'albero = 0.1), 50 run, tempo medio 0.518 s (RAND-ESU 2.2 volte più veloce di ESU)
+  030T: esatto  1962 | media stime   1966.8 (+0.2%) | errore medio di una run   6.2% | dev. std   151.8 | min 1620, max 2230
+  030C: esatto    66 | media stime     69.2 (+4.8%) | errore medio di una run  28.7% | dev. std    23.2 | min 30, max 120
+  300: esatto  2491 | media stime   2466.6 (-1.0%) | errore medio di una run   4.1% | dev. std   136.1 | min 2120, max 2920
+
+RAND-ESU p = (1, 0.5, 0.5)  (frazione dell'albero = 0.25), 50 run, tempo medio 0.456 s (RAND-ESU 2.5 volte più veloce di ESU)
+  030T: esatto  1962 | media stime   1962.4 (+0.0%) | errore medio di una run   4.2% | dev. std    98.2 | min 1704, max 2168
+  030C: esatto    66 | media stime     64.5 (-2.3%) | errore medio di una run  15.4% | dev. std    12.5 | min 36, max 88
+  300: esatto  2491 | media stime   2502.9 (+0.5%) | errore medio di una run   3.3% | dev. std   101.2 | min 2280, max 2756
+
+RAND-ESU p = (1, 0.3, 0.3)  (frazione dell'albero = 0.09), 50 run, tempo medio 0.150 s (RAND-ESU 7.7 volte più veloce di ESU)
+  030T: esatto  1962 | media stime   1963.3 (+0.1%) | errore medio di una run   7.4% | dev. std   173.4 | min 1611, max 2344
+  030C: esatto    66 | media stime     62.7 (-5.1%) | errore medio di una run  29.0% | dev. std    24.3 | min 22, max 111
+  300: esatto  2491 | media stime   2504.4 (+0.5%) | errore medio di una run   6.3% | dev. std   213.0 | min 2011, max 3200
+
+RAND-ESU p = (1, 0.1, 0.1)  (frazione dell'albero = 0.01), 50 run, tempo medio 0.036 s (RAND-ESU 32.4 volte più veloce di ESU)
+  030T: esatto  1962 | media stime   1942.0 (-1.0%) | errore medio di una run  20.9% | dev. std   513.5 | min 800, max 3200
+  030C: esatto    66 | media stime     66.0 (-0.0%) | errore medio di una run 112.0% | dev. std    93.9 | min 0, max 400
+  300: esatto  2491 | media stime   2436.0 (-2.2%) | errore medio di una run  19.2% | dev. std   591.4 | min 1300, max 4100
