@@ -113,8 +113,10 @@ checkpoints; a triad has converged once every chain stays inside it.
 ```bash
 python3 -m src.convergence CollegeMsg                       # 5 chains, checkpoints 0.1 ... 1000 x |E|
 python3 -m src.convergence CollegeMsg --chains 5 --checkpoints 0.1,1,10,100,1000
+python3 -m src.convergence CollegeMsg --model A             # null model A instead of B
 ```
-Output in `results/<name>/B/`: `convergence.csv`, `convergence.png`
+Arguments: `--model A|B` (default `B`) chooses the null model.
+Output in `results/<name>/<model>/`: `convergence.csv`, `convergence.png`
 (one panel per triad, counts vs steps/|E|), and a printed table with the
 convergence point of every triad and the fraction of accepted/rejected moves.
 
@@ -124,15 +126,113 @@ generates P random graphs with k steps and computes the z-score of every triad.
 ```bash
 python3 -m src.zscore_stability CollegeMsg                  # P = 100, k = 10, 50, 100, 300, 1000 x |E|
 python3 -m src.zscore_stability CollegeMsg --P 100 --factors 10,100,1000
+python3 -m src.zscore_stability CollegeMsg --model A        # null model A instead of B
 ```
-Output in `results/<name>/B/`: `zscore_stability.csv` (z-score and
+Arguments: `--model A|B` (default `B`) chooses the null model.
+Output in `results/<name>/<model>/`: `zscore_stability.csv` (z-score and
 motif / anti-motif for every k and triad), `zscore_stability.png` (z vs k),
 `zscore_stability_counts.npz` (the census of every random graph, reusable for RQ1).
 Needs numba: about 3 billion steps for CollegeMsg with the default settings.
+
+### 6. `null_model_a.py`
+Generates random graphs of **null model A**: every node keeps its in-degree and its
+out-degree, and nothing else (the number of mutual pairs is NOT kept). Markov chain of
+Berger--Müller-Hannemann, ported from Eduardo's `directed_move` (branch `Eddi-AlgA`):
+at each step draw an ordered pair of distinct arcs; if they form a path x→y→z closed by
+z→x, reverse the triangle when it is induced (none of y→x, z→y, x→z exists); otherwise
+try the directed swap (a→b, c→d) → (a→d, c→b), rejected on a self-loop or a duplicate
+arc. Rejected moves leave the graph unchanged. No merge rule.
+
+Example of execution (from the `Project` folder, after preprocessing the dataset):
+```bash
+python3 -m src.null_model_a CollegeMsg --P 100 --factor 100 --seed 0
+```
+
+Arguments:
+```bash
+--P 100          # number of random graphs
+--factor 100     # steps per random graph = factor * number of arcs
+--seed 0         # base seed: graph i always gets the same random numbers
+--no-numba       # force plain Python
+```
+
+Output, in `data/random/<name>/A/` (same format as model B):
+* `rg_000.npz`, `rg_001.npz`, ...: one random graph each, with arrays `n`, `M`, `O`;
+* `summary.json`: settings, running time, fraction of steps accepted / rejected for each
+  reason, acceptance rate, mutual pairs of the real graph vs mean of the random graphs.
+
+On CollegeMsg about 84% of the moves are accepted, and the random graphs have about
+620 mutual pairs instead of 6,458: model A destroys reciprocity.
+
+Speed: with numba ~0.5 s per random graph of CollegeMsg (100|E| steps); numba and
+plain Python give exactly the same graphs for the same seed.
+
+Memory: arcs in an (m, 2) array plus a hash table, so memory grows with the number of
+arcs, not with n²: it also runs on soc-Epinions1 and ego-Twitter (~0.7 GB).
+
+From Python:
+```python
+from src.null_model_a import random_graph_A, check_same_constraints_A, ChainA
+M, O, stats = random_graph_A(g, n_steps=100 * g.m, seed=0)
+check_same_constraints_A(g, M, O)   # raises an error if a degree changed, or self-loop / duplicate
+```
+
+### 7. `motif_counting.py` (RQ3: exact vs approximate counting)
+Counts the 13 connected triads with **ESU** (exact) and **RAND-ESU** (sampled), using
+igraph's `motifs_randesu`. RAND-ESU cuts each branch of the search tree at level d with
+probability `c_d` and divides the counts by `(1-c1)(1-c2)(1-c3)`, so its values are
+estimates of the true counts (Marco's `p = (1, 1, 0.5)` is `--cut-prob 0,0,0.5`).
+The igraph isoclass → MAN name mapping is built in code, by running `triad_census` on
+the graph of every isoclass. Both functions return 16 values in the order of
+`TRIAD_NAMES`; `003`, `012`, `102` (not connected) are `NaN`.
+```bash
+python3 -m src.motif_counting CollegeMsg --method esu
+python3 -m src.motif_counting CollegeMsg --method randesu --cut-prob 0,0,0.5 --seed 0
+```
+Output: `results/<name>/counting/<method>.json` (counts, settings, running time).
+```python
+from src.motif_counting import count_triads_esu, count_triads_randesu
+exact = count_triads_esu(g)
+approx = count_triads_randesu(g, cut_prob=[0, 0, 0.5], seed=0)
+```
+
+### 8. `pipeline.py` (RQ1 / RQ2)
+Real triad census vs the null models, in one command: preprocesses the dataset if the
+`.npz` is missing, generates P random graphs per model (or reuses the ones in
+`data/random/<name>/<model>/` made with the same factor and seed), computes the census,
+the z-scores and the significance profile, and prints the models side by side.
+Orchestration only: the algorithms are those of the files above.
+```bash
+python3 -m src.pipeline CollegeMsg --models A,B --P 100 --factor 100 --seed 0
+```
+
+Arguments:
+```bash
+--models A,B     # null models to use: A, B or A,B
+--P 100          # random graphs per model
+--factor 100     # steps per random graph = factor * number of arcs
+--seed 0         # base seed
+--no-numba       # force plain Python
+```
+
+Output in `results/<name>/<model>/`:
+* `zscores.csv`: one row per triad: `triad, real, mean, std, z, SP, class`
+  (`SP` = significance profile, connected triads only; `class` = motif if z > 2,
+  anti-motif if z < -2, `-` otherwise, `not connected` for 003/012/102);
+* `census.npz`: census of the real graph and of every random graph;
+* `pipeline.json`: settings, acceptance rate, mutual pairs real vs random.
+
+Model B still uses n x n matrices, so `--models B` works only up to wiki-Vote.
 
 ## Tests
 ```bash
 python3 Tests/test_null_model_b.py          # constraints, numba == Python, uniformity on a 6-node graph (~10 min without numba)
 python3 Tests/test_null_model_b.py --full   # also the 7-node graph (slow without numba)
 python3 Tests/test_triads.py                # igraph triad census vs brute force and networkx
+python3 Tests/test_null_model_a.py          # degrees, 3-cycle reversal, uniformity on a 4-node graph, numba == Python
+python3 Tests/test_motif_counting.py        # isoclass mapping, ESU == triad census (CollegeMsg), RAND-ESU unbiased
 ```
+
+## Use of AI tools
+Integration of null model A, motif counting and the pipeline (branch `integration`):
+done with Claude (Anthropic) from prompts by Eduardo, and checked with the tests in `Tests/`.
