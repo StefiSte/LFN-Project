@@ -1,0 +1,93 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\paragraph}{0pt}{3pt}{0.6em}
+\setlist{nosep,leftmargin=*}
+\setlength{\parskip}{2pt}
+
+
+\title{\vspace{-1.6cm}\textbf{What Kind of Relationship Is This? Testing Classic Triad Theories on Online Networks, Exactly and Approximately}\\[2pt]
+\large Learning from Networks -- Midterm Report}
+\author{Marco Bruno \and Eduardo Pane \and Stefano Zanon}
+\date{\vspace{-0.6cm}}
+
+\begin{document}
+\maketitle
+\vspace{-0.4cm}
+
+
+\section{Clarifications}
+\subsection{Why Davis?}
+In the proposal, the motivation starts with ``Sociologists in the 1970s (Davis, Holland \& Leinhardt) \cite{holland1976local}'', but reference \cite{holland1976local} does not include Davis.
+``Davis'' refers to James A.\ Davis, an American sociologist who wrote with Leinhardt ``The Structure of Positive Interpersonal Relations in Small Groups'' \cite{davis1972ranked}.
+In that work each pair of people is classified as Mutual, Asymmetric or Null (mutually Non-positive) i.e. the M/A/N letters that name the 16 triads, and groups are modelled as cliques ordered by a ranking system: this ranked-clusters model is the origin of the hierarchy hypothesis of RQ1, and the triad census of Holland and Leinhardt \cite{holland1976local} builds on these ideas.
+We meant to cite both works, but we forgot to write the reference to Davis and Leinhardt while drafting. The corrected sentence is: ``Sociologists in the 1970s (Davis, Holland \& Leinhardt) \cite{davis1972ranked,holland1976local} \dots''.
+
+\subsection{About igraph}
+python-igraph is a Python interface to the igraph C library \cite{csardi2006igraph}, whose reference manual \cite{igraphmanual} documents the functions we use in detail.
+The triad census returns, for a directed graph, the number of induced subgraphs on three nodes in each of the 16 classes of Holland and Leinhardt \cite{holland1976local}, in a fixed order.
+According to the manual, the motif functions implement the motif finder FANMOD \cite{wernicke2006fanmod}, i.e.\ the ESU and RAND-ESU algorithms \cite{wernicke2006esu}: they count weakly connected induced subgraphs (of 3 or 4 nodes in directed graphs), and switch to RAND-ESU when the parameter \texttt{cut\_prob}, the probability that a branch of the search tree is not explored at each level, is non-zero.
+The manual also warns that the motif counts use a different class order than the triad census, and return NaN for the three unconnected classes.
+Since the Python documentation is thin, we also tested the triad census ourselves: (i) each of the 16 classes, built on three nodes, is returned with the expected name; (ii) on 300 random graphs with 3 to 11 nodes, the counts coincide with a brute-force count over all triples of nodes; (iii) on CollegeMsg, igraph and NetworkX (an independent implementation) return identical counts.
+For RQ3 we will check RAND-ESU in the same way: with \texttt{cut\_prob} $=0$ its counts must match the triad census (after mapping the two class orders); with \texttt{cut\_prob} $>0$, since the manual does not say whether the returned counts are rescaled, we will check whether the average over many runs matches the exact counts as returned, or only after dividing by the probability of reaching a subgraph.
+
+
+\section{What Has Been Done}
+\subsection{Null Model A}
+%TO DO: Eddie
+
+\subsection{Null Model B}
+We implemented null model B following the proposal idea.
+
+\subsection{Execution of ESU and RAND-ESU}
+%TO DO: Marco
+
+\subsection{Experiments}
+
+\small
+\bibliographystyle{abbrv}
+\bibliography{refs}
+
+%=====================================================================
+\newpage
+\normalsize
+\section*{Contributions and Use of AI Tools}
+%=====================================================================
+\paragraph{Contribution of each member (work done for this proposal).}
+We discussed together which topic to choose, what datasets to use and what methods to use.
+The following table reports the work done for the proposal.
+
+\begin{center}
+\begin{tabular}{@{}p{3.2cm}p{10.2cm}r@{}}
+\toprule
+\textbf{Member} & \textbf{Contribution to the midterm report} & \textbf{Fraction} \\
+\midrule
+Marco Bruno & ESU and RAND-ESU execution & $1/3$ \\
+Eduardo Pane & Null Model A implementation & $1/3$ \\
+Stefano Zanon & Null Model B implementation & $1/3$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+\paragraph{Use of AI tools.}
+We used Claude and Gemini to brainstorm possible project topics from the course material, to find datasets and related literature.
+We wrote the first draft of the motivation ourselves; the assistant reviewed it and drafted parts of the text under our supervision: we prompted the AI assistant with what we wanted to write in specific parts of the proposal, asking it to express our intent in better English.
+We then checked, discussed and edited.
+Note that we did not check line by line the code written by Claude to test the uniformity of the random graphs generators algorithms we chose to use, as it was a quick test to understand if our intuition was somewhat correct.
+To spot evident logical errors in the code, we prompted Claude again in a new chat asking for a code review. To make it look for errors, we explicitly stated that we thought that the algorithm we wrote was not correct.
+If AI coding assistants are used for the implementation, this will be declared in the midterm and final reports.
+
+\end{document}

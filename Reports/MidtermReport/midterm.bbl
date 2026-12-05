@@ -1,0 +1,36 @@
+\begin{thebibliography}{1}
+
+\bibitem{csardi2006igraph}
+G.~Cs{\'a}rdi and T.~Nepusz.
+\newblock The {igraph} software package for complex network research.
+\newblock {\em InterJournal, Complex Systems}, page 1695, 2006.
+
+\bibitem{davis1972ranked}
+J.~A. Davis and S.~Leinhardt.
+\newblock The structure of positive interpersonal relations in small groups.
+\newblock In J.~Berger, M.~Zelditch, and B.~Anderson, editors, {\em
+  Sociological Theories in Progress}, volume~2. Houghton Mifflin, Boston, 1972.
+
+\bibitem{holland1976local}
+P.~W. Holland and S.~Leinhardt.
+\newblock Local structure in social networks.
+\newblock {\em Sociological Methodology}, 7:1--45, 1976.
+
+\bibitem{igraphmanual}
+{The igraph core team}.
+\newblock igraph reference manual: Graph motifs, dyad census and triad census.
+\newblock \url{https://igraph.org/c/doc/igraph-Motifs.html}.
+\newblock Accessed December 2026.
+
+\bibitem{wernicke2006esu}
+S.~Wernicke.
+\newblock Efficient detection of network motifs.
+\newblock {\em IEEE/ACM Transactions on Computational Biology and
+  Bioinformatics}, 3(4):347--359, 2006.
+
+\bibitem{wernicke2006fanmod}
+S.~Wernicke and F.~Rasche.
+\newblock {FANMOD}: a tool for fast network motif detection.
+\newblock {\em Bioinformatics}, 22(9):1152--1153, 2006.
+
+\end{thebibliography}
