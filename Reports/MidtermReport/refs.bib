@@ -1,0 +1,260 @@
+% =====================================================================
+% REFERENCES FOR THE MOTIFS PROJECT
+% Cite with \cite{key}. Only the entries you cite appear in the PDF.
+%
+% READ THESE (in this order):
+%   milo2002motifs      what motifs are: count patterns, compare with
+%                       random networks, z-score. THE core paper.
+%   faust2007verylocal  triad counts in social networks are mostly explained
+%                       by simpler things (density, mutual links), so the
+%                       random networks must also keep the mutual links.
+%   wernicke2006esu     ESU (exact counting) and RAND-ESU (sampling).
+%
+% SKIM (abstract + the part you cite):
+%   milo2004superfamilies  "significance profile": comparing networks by
+%                          their vector of z-scores (your RQ3).
+%   holland1976local       the triad census: sociologists counting patterns
+%                          of 3 people in the 1970s (your story).
+%   granovetter1973        triadic closure: friends of friends become friends.
+%   leskovec2010signed     status theory: links point "up" (hierarchy).
+%   alon1995colorcoding    color-coding, the algorithm seen in class.
+%   maslov2002specificity  edge swaps to build random networks.
+%
+% CITE ONLY, NO NEED TO READ:
+%   easley2010, csardi2006igraph, and the dataset entries at the bottom.
+% =====================================================================
+
+% ---------- Motifs: the method ----------
+@article{milo2002motifs,
+  author  = {Ron Milo and Shai Shen-Orr and Shalev Itzkovitz and Nadav Kashtan and Dmitri Chklovskii and Uri Alon},
+  title   = {Network Motifs: Simple Building Blocks of Complex Networks},
+  journal = {Science},
+  volume  = {298},
+  number  = {5594},
+  pages   = {824--827},
+  year    = {2002},
+  doi     = {10.1126/science.298.5594.824}
+}
+@article{milo2004superfamilies,
+  author  = {Ron Milo and Shalev Itzkovitz and Nadav Kashtan and Reuven Levitt and Shai Shen-Orr and Inbal Ayzenshtat and Michal Sheffer and Uri Alon},
+  title   = {Superfamilies of Evolved and Designed Networks},
+  journal = {Science},
+  volume  = {303},
+  number  = {5663},
+  pages   = {1538--1542},
+  year    = {2004},
+  doi     = {10.1126/science.1089167}
+}
+
+% ---------- The story: sociology of triads ----------
+@article{holland1976local,
+  author  = {Paul W. Holland and Samuel Leinhardt},
+  title   = {Local Structure in Social Networks},
+  journal = {Sociological Methodology},
+  volume  = {7},
+  pages   = {1--45},
+  year    = {1976}
+}
+@article{granovetter1973,
+  author  = {Mark S. Granovetter},
+  title   = {The Strength of Weak Ties},
+  journal = {American Journal of Sociology},
+  volume  = {78},
+  number  = {6},
+  pages   = {1360--1380},
+  year    = {1973},
+  doi     = {10.1086/225469}
+}
+@inproceedings{leskovec2010signed,
+  author    = {Jure Leskovec and Daniel Huttenlocher and Jon Kleinberg},
+  title     = {Signed Networks in Social Media},
+  booktitle = {Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI)},
+  pages     = {1361--1370},
+  year      = {2010}
+}
+@article{faust2007verylocal,
+  author  = {Katherine Faust},
+  title   = {Very Local Structure in Social Networks},
+  journal = {Sociological Methodology},
+  volume  = {37},
+  number  = {1},
+  pages   = {209--256},
+  year    = {2007},
+  doi     = {10.1111/j.1467-9531.2007.00179.x}
+}
+@book{easley2010,
+  author    = {David Easley and Jon Kleinberg},
+  title     = {Networks, Crowds, and Markets: Reasoning about a Highly Connected World},
+  publisher = {Cambridge University Press},
+  year      = {2010}
+}
+
+% ---------- Algorithms ----------
+@article{wernicke2006esu,
+  author  = {Sebastian Wernicke},
+  title   = {Efficient Detection of Network Motifs},
+  journal = {IEEE/ACM Transactions on Computational Biology and Bioinformatics},
+  volume  = {3},
+  number  = {4},
+  pages   = {347--359},
+  year    = {2006},
+  doi     = {10.1109/TCBB.2006.51}
+}
+@article{alon1995colorcoding,
+  author  = {Noga Alon and Raphael Yuster and Uri Zwick},
+  title   = {Color-Coding},
+  journal = {Journal of the ACM},
+  volume  = {42},
+  number  = {4},
+  pages   = {844--856},
+  year    = {1995},
+  doi     = {10.1145/210332.210337}
+}
+
+% ---------- Random networks ----------
+@article{maslov2002specificity,
+  author  = {Sergei Maslov and Kim Sneppen},
+  title   = {Specificity and Stability in Topology of Protein Networks},
+  journal = {Science},
+  volume  = {296},
+  number  = {5569},
+  pages   = {910--913},
+  year    = {2002},
+  doi     = {10.1126/science.1065103}
+}
+
+% ---------- Software ----------
+@article{csardi2006igraph,
+  author  = {G{\'a}bor Cs{\'a}rdi and Tam{\'a}s Nepusz},
+  title   = {The {igraph} Software Package for Complex Network Research},
+  journal = {InterJournal, Complex Systems},
+  pages   = {1695},
+  year    = {2006}
+}
+
+% ---------- Datasets (cite snap2014 + the entry of each dataset you use) ----------
+%   email-Eu-core    -> leskovec2007densification
+%   CollegeMsg       -> panzarasa2009collegemsg
+%   wiki-Vote        -> leskovec2010signed (above)
+%   soc-Epinions1    -> richardson2003trust
+%   soc-Slashdot0922 -> leskovec2009community
+%   ego-Twitter      -> mcauley2012circles
+@misc{snap2014,
+  author       = {Jure Leskovec and Andrej Krevl},
+  title        = {{SNAP Datasets}: {Stanford} Large Network Dataset Collection},
+  howpublished = {\url{https://snap.stanford.edu/data}},
+  year         = {2014}
+}
+@article{leskovec2007densification,
+  author  = {Jure Leskovec and Jon Kleinberg and Christos Faloutsos},
+  title   = {Graph Evolution: Densification and Shrinking Diameters},
+  journal = {ACM Transactions on Knowledge Discovery from Data},
+  volume  = {1},
+  number  = {1},
+  year    = {2007}
+}
+@article{panzarasa2009collegemsg,
+  author  = {Pietro Panzarasa and Tore Opsahl and Kathleen M. Carley},
+  title   = {Patterns and Dynamics of Users' Behavior and Interaction: Network Analysis of an Online Community},
+  journal = {Journal of the American Society for Information Science and Technology},
+  volume  = {60},
+  number  = {5},
+  pages   = {911--932},
+  year    = {2009}
+}
+@inproceedings{richardson2003trust,
+  author    = {Matthew Richardson and Rakesh Agrawal and Pedro Domingos},
+  title     = {Trust Management for the Semantic Web},
+  booktitle = {Proceedings of the 2nd International Semantic Web Conference (ISWC)},
+  year      = {2003}
+}
+@article{leskovec2009community,
+  author  = {Jure Leskovec and Kevin J. Lang and Anirban Dasgupta and Michael W. Mahoney},
+  title   = {Community Structure in Large Networks: Natural Cluster Sizes and the Absence of Large Well-Defined Clusters},
+  journal = {Internet Mathematics},
+  volume  = {6},
+  number  = {1},
+  pages   = {29--123},
+  year    = {2009},
+  doi     = {10.1080/15427951.2009.10129177}
+}
+@inproceedings{mcauley2012circles,
+  author    = {Julian McAuley and Jure Leskovec},
+  title     = {Learning to Discover Social Circles in Ego Networks},
+  booktitle = {Advances in Neural Information Processing Systems (NIPS)},
+  pages     = {539--547},
+  year      = {2012}
+}
+
+% ---------- Added for the Method section ----------
+%   fosdick2018configuring -> rejected swaps must count as "stay" for uniformity; how many swaps
+%   rao1996markov          -> directed graphs: swaps + directed-triangle reversals reach all graphs
+%   ribeiro2014gtries      -> G-Tries, faster exact subgraph counting (tool: GT-Scanner)
+@article{fosdick2018configuring,
+  author  = {Bailey K. Fosdick and Daniel B. Larremore and Joel Nishimura and Johan Ugander},
+  title   = {Configuring Random Graph Models with Fixed Degree Sequences},
+  journal = {SIAM Review},
+  volume  = {60},
+  number  = {2},
+  pages   = {315--355},
+  year    = {2018},
+  doi     = {10.1137/16M1087175}
+}
+@article{rao1996markov,
+  author  = {A. Ramachandra Rao and Rabindranath Jana and Suraj Bandyopadhyay},
+  title   = {A {Markov} Chain {Monte Carlo} Method for Generating Random (0,1)-Matrices with Given Marginals},
+  journal = {Sankhy{\=a}: The Indian Journal of Statistics, Series A},
+  volume  = {58},
+  number  = {2},
+  pages   = {225--242},
+  year    = {1996}
+}
+@article{ribeiro2014gtries,
+  author  = {Pedro Ribeiro and Fernando Silva},
+  title   = {{G-Tries}: A Data Structure for Storing and Finding Subgraphs},
+  journal = {Data Mining and Knowledge Discovery},
+  volume  = {28},
+  number  = {2},
+  pages   = {337--377},
+  year    = {2014},
+  doi     = {10.1007/s10618-013-0303-4}
+}
+
+% ---------- Random directed graphs (null model A) ----------
+%   berger2009uniform -> swaps + reorientation of induced directed 3-cycles:
+%                        reaches all digraphs with given degrees, uniform limit
+@misc{berger2009uniform,
+  author       = {Annabell Berger and Matthias M{\"u}ller-Hannemann},
+  title        = {Uniform Sampling of Undirected and Directed Graphs with a Fixed Degree Sequence},
+  howpublished = {arXiv:0912.0685},
+  year         = {2009}
+}
+
+% ---------- Davis & Leinhardt (origin of the M/A/N notation and of the ranked-clusters model) ----------
+@incollection{davis1972ranked,
+  author    = {James A. Davis and Samuel Leinhardt},
+  title     = {The Structure of Positive Interpersonal Relations in Small Groups},
+  booktitle = {Sociological Theories in Progress},
+  editor    = {Joseph Berger and Morris Zelditch and Bo Anderson},
+  volume    = {2},
+  publisher = {Houghton Mifflin},
+  address   = {Boston},
+  year      = {1972}
+}
+
+% ---------- igraph documentation and FANMOD (answer to the professor's question on igraph) ----------
+@misc{igraphmanual,
+  author       = {{The igraph core team}},
+  title        = {igraph Reference Manual: Graph Motifs, Dyad Census and Triad Census},
+  howpublished = {\url{https://igraph.org/c/doc/igraph-Motifs.html}},
+  note         = {Accessed December 2026}
+}
+@article{wernicke2006fanmod,
+  author  = {Sebastian Wernicke and Florian Rasche},
+  title   = {{FANMOD}: a Tool for Fast Network Motif Detection},
+  journal = {Bioinformatics},
+  volume  = {22},
+  number  = {9},
+  pages   = {1152--1153},
+  year    = {2006}
+}

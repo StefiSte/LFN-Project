@@ -1,0 +1,111 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\paragraph}{0pt}{3pt}{0.6em}
+\setlist{nosep,leftmargin=*}
+\setlength{\parskip}{2pt}
+
+
+\title{\vspace{-1.6cm}\textbf{What Kind of Relationship Is This? Testing Classic Triad Theories on Online Networks, Exactly and Approximately}\\[2pt]
+\large Learning from Networks -- Midterm Report}
+\author{Marco Bruno \and Eduardo Pane \and Stefano Zanon}
+\date{\vspace{-0.6cm}}
+
+\begin{document}
+\maketitle
+\vspace{-0.4cm}
+
+
+\section{Clarifications}
+\subsection{Why Davis?}
+In the report, the motivation starts with ``Sociologists in the 1970s (Davis, Holland \& Leinhardt) \cite{holland1976local}'', but reference \cite{holland1976local} does not include Davis.
+``Davis'' refers to James A.\ Davis, an American sociologist who wrote with Leinhardt ``The Structure of Positive Interpersonal Relations in Small Groups'' \cite{davis1972ranked}.
+In that work each pair of people is classified as Mutual, Asymmetric or Null (mutually Non-positive) i.e. the M/A/N letters that name the 16 triads, and groups are modelled as cliques ordered by a ranking system: this ranked-clusters model is the origin of the hierarchy hypothesis of RQ1, and the triad census of Holland and Leinhardt \cite{holland1976local} builds on these ideas.
+We meant to cite both works, but we forgot to write the reference to Davis and Leinhardt while drafting. The corrected sentence is: ``Sociologists in the 1970s (Davis, Holland \& Leinhardt) \cite{davis1972ranked,holland1976local} \dots''.
+
+\subsection{About python-igraph}
+python-igraph is a Python interface to the igraph C library \cite{csardi2006igraph}: its own documentation is short, but the C reference manual \cite{igraphmanual} describes in detail the two functions we use.
+The triad census counts, for a directed graph, the induced subgraphs on three nodes in each of the 16 classes of Holland and Leinhardt \cite{holland1976local}; the motif count implements ESU \cite{wernicke2006esu}, as in the motif finder FANMOD \cite{wernicke2006fanmod}; its parameter \texttt{cut\_prob} is a vector with one entry per level of the search tree, the probability of cutting the search at that level: with \texttt{None} or all entries equal to 0 it runs ESU, otherwise RAND-ESU.
+To make sure that the triad census computes what we expect, we compared it with independent computations: on 300 random graphs with 3 to 11 nodes it matches a brute-force count over all triples of nodes, and on CollegeMsg it matches NetworkX.
+
+\section{What Has Been Done}
+\subsection{Null Model A}
+%TO DO: Eddie
+
+\subsection{Null Model B}
+We implemented null model B as described in the proposal, with the following changes and implementation choices.
+\begin{itemize}
+  \item \textbf{Choice of the move.} In the proposal we planned to try a move in $M$ or in $O$ with probability $1/2$ each. Now, at each step, we try a move in $M$ with probability $p_M = |M|/(|M|+|O|)$ and a move in $O$ otherwise. This way every mutual pair and every one-way arc is picked about equally often, even when one of the two sets is much larger than the other (e.g.\ in wiki-Vote $|O| \approx 33\,|M|$). Any fixed $0<p_M<1$ keeps the sampling uniform: it only changes how fast the chain mixes.
+  \item \textbf{Fast lookups.} Before changing the graph, each move must check that the new links are valid: e.g.\ swapping $\{u,v\},\{w,z\} \in M$ into $\{u,z\},\{w,v\}$ requires checking that the new pairs
+  \begin{itemize}
+    \item do not create self-loops;
+    \item are not already mutual pairs;
+    \item are not already linked by a one-way arc (in either direction).
+  \end{itemize}
+  If the move is valid we apply it by overwriting two entries (three for a triangle) of the lists $M$ and $O$; otherwise the graph stays the same.
+  Scanning $M$ or $O$ for every check would take $O(|E|)$ time per step, so next to the two lists we keep two lookup structures indexed by pairs of nodes. We implemented two versions of them, which trade off speed and memory:
+  \begin{itemize}
+    \item \emph{Version 1 (faster but heavier)}: two $n \times n$ matrices. \texttt{mutual} is a boolean matrix with $\texttt{mutual[x,y]} = 1 \Leftrightarrow \{x,y\}$ is a mutual pair. \texttt{posO} is an integer matrix with $\texttt{posO[x,y]} = k$ if the one-way arc $(x,y)$ is at position $k$ of $O$, and $-1$ if it does not exist. The position is needed to reverse a directed triangle in place, since its third arc is not sampled but only found from its endpoints.\\
+    $\Rightarrow$ $O(1)$ time per step in the worst case, $\Theta(n^2)$ space (which is fine for smaller graphs like wiki-Vote, but it is too heavy for soc-Epinions1 and for ego-Twitter).
+    \item \emph{Version 2 (slower but lighter)}: the same two structures as hash tables, where we convert the pair $(x,y)$ into the unique integer key $x \cdot n + y$ (with $x<y$ for mutual pairs). \texttt{mutual} is used as a hash set of the mutual pairs, \texttt{posO} as a hash map from each one-way arc to its position in $O$.\\
+    $\Rightarrow$ $O(1)$ expected time per step, $O(|M|+|O|) = O(|E|)$ space, i.e.\ the same order as the graph itself (less than 0.5\,GB for soc-Epinions1 and ego-Twitter).
+  \end{itemize}
+  The two versions apply the same checks in the same order to the same random numbers, so for the same seed they return exactly the same random graph; we verified this on 300 small random graphs and on CollegeMsg, email-Eu-core and wiki-Vote. We use version 1 when $n \le 15{,}000$ and version 2 otherwise.
+  \item \textbf{Numba.} The main loop is compiled with Numba, a just-in-time compiler for Python, which makes it about 45 times faster than plain Python.
+\end{itemize}
+
+\subsection{Execution of ESU and RAND-ESU}
+%TO DO: Marco
+
+\subsection{Experiments}
+
+\small
+\bibliographystyle{abbrv}
+\bibliography{refs}
+
+%=====================================================================
+\newpage
+\normalsize
+\section*{Contributions and Use of AI Tools}
+%=====================================================================
+\paragraph{Contribution of each member (work done for this report).}
+We had weekly meetings to decide what to do and how to split the work between us for each upcoming week.
+We also used these sessions to update each other on what we had done.
+
+\begin{center}
+\begin{tabular}{@{}p{3.2cm}p{10.2cm}r@{}}
+\toprule
+\textbf{Member} & \textbf{Contribution to the midterm report} & \textbf{Fraction} \\
+\midrule
+Marco Bruno & ESU and RAND-ESU testing + experiments + report draft (section 2.3) \& review & $1/3$ \\
+Eduardo Pane & Null Model A implementation + experiments + report draft (section 2.1) \& review & $1/3$ \\
+Stefano Zanon & Null Model B implementation + experiments + report draft (section 1.1, 1.2, 2.2) \& review & $1/3$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+\paragraph{Use of AI tools.}
+We wrote a first draft of each part of the report; Claude reviewed it and improved the text, and rewrote some paragraphs from our drafts and notes, which we then checked and edited.
+We used AI assistants (Claude, Gemini and Copilot) to write most of the code.
+The algorithms and the implementation choices were discussed among us and with LLMs, and decided by us; AI assistants were useful to speed up the coding process and to find tools we weren't aware of such as Numba.
+The code was checked in three ways:
+\begin{itemize}
+  \item tests, also written with AI assistants (these were checked with the last methods written below);
+  \item asking Claude or Gemini, in new chats, to review the code and look for errors;
+  \item checking manually the most relevant parts of the code.
+\end{itemize}
+
+\end{document}
