@@ -16,13 +16,24 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_DIR))
 
-from src.preprocessing import load_processed                                    # noqa: E402
-from src.triads import (TRIAD_NAMES, _EXAMPLES, significance_profile,          # noqa: E402
-                        triad_census, z_scores)
+from src.preprocessing import load_processed
+from src.triads import (
+    _EXAMPLES,
+    TRIAD_NAMES,
+    significance_profile,
+    triad_census,
+    z_scores,
+)
+
+
+@pytest.fixture
+def backend():
+    return "igraph"
 
 
 def test_names(backend):
@@ -68,7 +79,7 @@ def test_zscores():
     real = np.full(16, 100.0)
     real[TRIAD_NAMES.index("030T")] = 150          # 5 std above the random mean
     random_counts[:, 0] = 7                         # std = 0 -> z undefined
-    z, mean, std = z_scores(real, random_counts)
+    z, _mean, _std = z_scores(real, random_counts)
     assert abs(z[TRIAD_NAMES.index("030T")] - 5) < 0.5
     assert np.isnan(z[0])
     sp = significance_profile(z)

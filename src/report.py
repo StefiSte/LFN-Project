@@ -360,6 +360,7 @@ def write_tables(root, network_stats, counting, zscores):
     for run in counting:
         label = (run["method"], run["cut_prob"])
         grouped.setdefault(label, []).append(run)
+    counting_rows = counting_csv_rows(counting)
     counting_lines = [
         r"\begin{tabular}{llrrrrl}",
         r"\toprule",
@@ -369,9 +370,16 @@ def write_tables(root, network_stats, counting, zscores):
     ]
     for (method, cut_prob), items in sorted(grouped.items()):
         seconds = np.asarray([item["seconds"] for item in items])
-        speedup = np.mean([item["speedup_vs_esu"] for item in items])
+        speedup = np.mean([
+            row["speedup_vs_esu"] for row in counting_rows
+            if row["method"] == method and row["cut_prob"] == cut_prob
+        ])
         error_cols = [f"rel_err_{triad}" for triad in CONNECTED]
-        errors = [float(item[col]) for item in items for col in error_cols]
+        errors = [
+            float(row[col]) for row in counting_rows
+            if row["method"] == method and row["cut_prob"] == cut_prob
+            for col in error_cols
+        ]
         diff_triads = []
         if method != "esu":
             baseline = next((item for item in counting if item["method"] == "esu"), None)

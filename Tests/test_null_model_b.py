@@ -30,11 +30,16 @@ PROJECT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_DIR))
 sys.path.insert(0, str(PROJECT_DIR / "Tests" / "uniformity_test"))
 
-from src.preprocessing import DirectedGraph, load_processed, split_mutual_oneway  # noqa: E402
-from src.null_model_b import (HAVE_NUMBA, arcs_from_split,                        # noqa: E402
-                              check_same_constraints, random_graph_B)
-from enumerate_graphs import target_set                                           # noqa: E402
-from uniformity_test import evaluate                                              # noqa: E402
+from enumerate_graphs import target_set
+from uniformity_test import evaluate
+
+from src.null_model_b import (
+    HAVE_NUMBA,
+    arcs_from_split,
+    check_same_constraints,
+    random_graph_B,
+)
+from src.preprocessing import DirectedGraph, load_processed, split_mutual_oneway
 
 SMALL_GRAPHS = {
     "6 nodes, 2 mutual pairs": (6, [(0, 1), (1, 0), (2, 3), (3, 2), (0, 2), (2, 4),
@@ -52,7 +57,7 @@ def small_graph(name, n, edges):
 
 def test_constraints():
     g = load_processed("CollegeMsg")
-    M, O, stats = random_graph_B(g, 100_000, seed=123)
+    M, O, _stats = random_graph_B(g, 100_000, seed=123)
     check_same_constraints(g, M, O)
     changed = 1 - len(set(map(tuple, g.arcs.tolist())) &
                       set(map(tuple, arcs_from_split(M, O).tolist()))) / g.m
@@ -77,7 +82,7 @@ def test_numba_equals_python():
     return f"OK (identical results; 2M steps: numba {tn:.2f} s, Python ~{tp:.0f} s)"
 
 
-def test_uniformity(name, n, edges, samples_per_graph, factor=1000, alpha=0.001):
+def check_uniformity(name, n, edges, samples_per_graph, factor=1000, alpha=0.001):
     g = small_graph(name, n, edges)
     allowed = set(target_set(edges, n, "B"))
     n_steps = factor * g.m
@@ -96,6 +101,11 @@ def test_uniformity(name, n, edges, samples_per_graph, factor=1000, alpha=0.001)
     return msg
 
 
+def test_uniformity():
+    name, (n, edges) = next(iter(SMALL_GRAPHS.items()))
+    return check_uniformity(name, n, edges, samples_per_graph=100)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--full", action="store_true", help="also test the 7-node graph")
@@ -110,7 +120,8 @@ def main():
         if name.startswith("7") and not args.full:
             continue
         t = time.time()
-        print(f"3. uniformity, {name}:", test_uniformity(name, n, edges, args.samples, args.factor),
+        print(f"3.  uniformity, {name}:",
+              check_uniformity(name, n, edges, args.samples, args.factor),
               f"[{time.time() - t:.0f} s]")
 
 
