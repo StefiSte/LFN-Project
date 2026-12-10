@@ -20,6 +20,29 @@ python -m pip install numba
 Place each raw SNAP edge list in `data/<name>.gz` (for example,
 `data/CollegeMsg.gz`). The pipeline preprocesses it on the first run.
 
+## Reproduce the midterm
+
+The runner downloads the three SNAP inputs when they are not already present,
+then executes preprocessing (M1), convergence (M2), z-score stability (M3),
+the two-null-model comparison (M4), ESU/RAND-ESU counting (M5), and the report
+generator in that order. Activate the project environment first.
+
+```bash
+bash scripts/run_midterm.sh
+bash scripts/run_midterm.sh --factor 100 --force
+```
+
+On Windows PowerShell:
+
+```powershell
+.\scripts\run_midterm.ps1
+.\scripts\run_midterm.ps1 -Factor 100 -Force
+```
+
+`--factor` / `-Factor` defaults to 100 and controls M4 and the report's selected
+stability checkpoint. Existing experiment outputs are reused unless forced.
+The report assets are written to `results/summary/`.
+
 ## Scripts description
 ### 1. `preprocessing.py`
 Example of execution:

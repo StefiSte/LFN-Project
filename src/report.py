@@ -555,7 +555,7 @@ def main(argv=None):
     modes.add_argument("--midterm", action="store_true")
     modes.add_argument("--final", action="store_true")
     parser.add_argument("--nets", default="CollegeMsg,email-Eu-core,wiki-Vote")
-    parser.add_argument("--k", type=int, choices=[10, 100, 1000])
+    parser.add_argument("--k", type=int)
     parser.add_argument("--project-root", type=Path, default=PROJECT_DIR,
                         help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
