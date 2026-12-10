@@ -33,6 +33,7 @@ Usage from Python:
 import argparse
 import json
 import random
+import re
 import time
 from functools import lru_cache
 
@@ -125,8 +126,8 @@ def main():
     isoclass_to_man()                    # build the mapping before starting the clock
     t0 = time.perf_counter()             # the time includes building the igraph graph
     if args.method == "esu":
+        cut_prob, seed = [0.0] * MOTIF_SIZE, args.seed
         counts = count_triads_esu(g)
-        cut_prob, seed = [0.0] * MOTIF_SIZE, None
     else:
         cut_prob = [float(x) for x in args.cut_prob.split(",")]
         seed = args.seed
@@ -138,10 +139,22 @@ def main():
         "sampling_probability": float(np.prod([1 - c for c in cut_prob])),
         "seconds": round(seconds, 4),
         "counts": {t: (None if np.isnan(c) else float(c)) for t, c in zip(TRIAD_NAMES, counts)},
+        "counts_list": [None if np.isnan(c) else float(c) for c in counts],
+        "P": 1,
+        "factor": None,
+        "model": "triad_counting",
     }
     out_dir = PROJECT_DIR / "results" / args.name / "counting"
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"{args.method}.json"
+    legacy_out = out_dir / f"{args.method}.json"
+    with open(legacy_out, "w") as f:
+        json.dump(result, f, indent=2)
+    if args.method == "esu":
+        run_name = f"esu_s{seed}"
+    else:
+        cut_label = re.sub(r"[^0-9A-Za-z.-]+", "-", "-".join(f"{x:g}" for x in cut_prob))
+        run_name = f"{args.method}_cp{cut_label}_s{seed}"
+    out = out_dir / f"{run_name}.json"
     with open(out, "w") as f:
         json.dump(result, f, indent=2)
 

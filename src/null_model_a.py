@@ -324,7 +324,16 @@ def main():
     for idx, s in enumerate(seeds):
         M, O, stats = random_graph_A(g, n_steps, s, use_numba=use_numba)
         check_same_constraints_A(g, M, O)
-        np.savez_compressed(out_dir / f"rg_{idx:03d}.npz", n=g.n, M=M, O=O)
+        np.savez_compressed(
+            out_dir / f"rg_{idx:03d}.npz",
+            n=g.n,
+            M=M,
+            O=O,
+            model="A",
+            seed=args.seed,
+            P=args.P,
+            factor=args.factor,
+        )
         for k in COUNTER_NAMES:
             totals[k] = totals.get(k, 0) + stats[k]
         mutual.append(len(M))
@@ -335,10 +344,15 @@ def main():
     fractions = {k: v / total_steps for k, v in totals.items()}
     summary = {
         "dataset": args.name, "model": "A", "P": args.P, "steps_per_graph": n_steps,
-        "factor": args.factor, "base_seed": args.seed, "storage": "hash",
+        "factor": args.factor, "base_seed": args.seed, "seed": args.seed, "storage": "hash",
         "numba": use_numba, "seconds": round(time.time() - t0, 1),
+        "seconds_per_random_graph": (time.time() - t0) / max(args.P, 1),
         "fraction_of_steps": fractions,
         "acceptance_rate": fractions["accepted swap"] + fractions["accepted triangle"],
+        "accepted_fraction": fractions["accepted swap"] + fractions["accepted triangle"],
+        "rejected_fraction_per_reason": {
+            key: value for key, value in fractions.items() if key.startswith("rejected")
+        },
         "mutual_pairs": {"real": int(len(g.M)), "random_mean": float(np.mean(mutual))},
     }
     with open(out_dir / "summary.json", "w") as f:

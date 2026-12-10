@@ -1,5 +1,25 @@
 # LFN Project
 
+## Setup
+
+Use Python 3.10 or later. From the project root, create and activate a virtual
+environment, then install the project dependencies:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Numba is optional and accelerates the null-model samplers:
+
+```powershell
+python -m pip install numba
+```
+
+Place each raw SNAP edge list in `data/<name>.gz` (for example,
+`data/CollegeMsg.gz`). The pipeline preprocesses it on the first run.
+
 ## Scripts description
 ### 1. `preprocessing.py`
 Example of execution:
@@ -67,8 +87,9 @@ Speed: `pip install numba` makes it ~50-100x faster; without numba the same code
 runs in plain Python (about 8 µs per step, ~15 s per random graph of CollegeMsg).
 Both give exactly the same graphs for the same seed.
 
-Memory: it uses two n x n matrices, so it works for CollegeMsg, email-Eu-core and
-wiki-Vote, but not for soc-Epinions1 and ego-Twitter (they need another data structure).
+Memory: `storage="auto"` uses dense matrices for graphs with at most 15,000 nodes
+and hash tables for larger graphs, so model B also supports soc-Epinions1 and
+ego-Twitter. Use `--storage hash` to select the sparse representation explicitly.
 
 From Python:
 ```python
@@ -222,10 +243,12 @@ Output in `results/<name>/<model>/`:
 * `census.npz`: census of the real graph and of every random graph;
 * `pipeline.json`: settings, acceptance rate, mutual pairs real vs random.
 
-Model B still uses n x n matrices, so `--models B` works only up to wiki-Vote.
+Model B automatically switches to hash tables for large graphs, so
+`--models B` also supports soc-Epinions1 and ego-Twitter.
 
 ## Tests
 ```bash
+python -m pytest Tests/test_null_model_b_storage.py
 python3 Tests/test_null_model_b.py          # constraints, numba == Python, uniformity on a 6-node graph (~10 min without numba)
 python3 Tests/test_null_model_b.py --full   # also the 7-node graph (slow without numba)
 python3 Tests/test_triads.py                # igraph triad census vs brute force and networkx

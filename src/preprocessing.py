@@ -43,6 +43,9 @@ class DirectedGraph:
     M: np.ndarray             # shape (|M|, 2): mutual pairs (u, v) with u < v
     O: np.ndarray             # shape (|O|, 2): one-way arcs (u, v)
     node_labels: np.ndarray   # node_labels[i] = original SNAP id of node i
+    raw_lines: int = 0
+    self_loops_removed: int = 0
+    duplicates_merged: int = 0
 
     @property
     def m(self):
@@ -126,21 +129,66 @@ def build_graph(name, path):
     n = len(node_labels)
     M, O = split_mutual_oneway(arcs, n)
     check_split(arcs, M, O, n)
-    return DirectedGraph(name=name, n=n, arcs=arcs, M=M, O=O, node_labels=node_labels)
+    non_loops = raw[raw[:, 0] != raw[:, 1]]
+    return DirectedGraph(
+        name=name,
+        n=n,
+        arcs=arcs,
+        M=M,
+        O=O,
+        node_labels=node_labels,
+        raw_lines=len(raw),
+        self_loops_removed=len(raw) - len(non_loops),
+        duplicates_merged=len(non_loops) - len(arcs),
+    )
 
 
 def save_processed(g):
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     out = PROCESSED_DIR / f"{g.name}.npz"
-    np.savez_compressed(out, n=g.n, arcs=g.arcs, M=g.M, O=g.O, node_labels=g.node_labels)
+    np.savez_compressed(
+        out,
+        n=g.n,
+        arcs=g.arcs,
+        M=g.M,
+        O=g.O,
+        node_labels=g.node_labels,
+        raw_lines=g.raw_lines,
+        self_loops_removed=g.self_loops_removed,
+        duplicates_merged=g.duplicates_merged,
+    )
     return out
 
 
 def load_processed(name):
     """Load a graph saved by save_processed (run the preprocessing first)."""
-    d = np.load(PROCESSED_DIR / f"{name}.npz")
-    return DirectedGraph(name=name, n=int(d["n"]), arcs=d["arcs"], M=d["M"], O=d["O"],
-                         node_labels=d["node_labels"])
+    path = PROCESSED_DIR / f"{name}.npz"
+    with np.load(path) as d:
+        metadata_keys = {"raw_lines", "self_loops_removed", "duplicates_merged"}
+        if not metadata_keys.issubset(d.files):
+            raw_path = DATA_DIR / f"{name}.gz"
+            if raw_path.exists():
+                return save_and_return(build_graph(name, raw_path))
+            raise ValueError(
+                f"{path} lacks raw-input statistics; put data/{name}.gz in place "
+                "and run preprocessing again"
+            )
+        return DirectedGraph(
+            name=name,
+            n=int(d["n"]),
+            arcs=d["arcs"],
+            M=d["M"],
+            O=d["O"],
+            node_labels=d["node_labels"],
+            raw_lines=int(d["raw_lines"]),
+            self_loops_removed=int(d["self_loops_removed"]),
+            duplicates_merged=int(d["duplicates_merged"]),
+        )
+
+
+def save_and_return(g):
+    save_processed(g)
+    return g
 
 
 def main():

@@ -25,6 +25,7 @@ Output in results/<name>/<model>/:
     pipeline.json      settings, acceptance rate, mutual pairs real vs random
 """
 import argparse
+import csv
 import json
 import subprocess
 import sys
@@ -132,15 +133,39 @@ def acceptance_rate(summary):
 # --------------------------------------------------------------------------
 def save_results(out_dir, real, counts, st, info):
     out_dir.mkdir(parents=True, exist_ok=True)
-    with open(out_dir / "zscores.csv", "w") as fh:
-        fh.write("triad,real,mean,std,z,SP,class\n")
+    with open(out_dir / "zscores.csv", "w", newline="") as fh:
+        writer = csv.writer(fh)
+        writer.writerow([
+            "triad", "real", "mean", "std", "z", "SP", "class",
+            "sp", "cls", "seed", "P", "factor", "model",
+        ])
         for i, t in enumerate(TRIAD_NAMES):
-            fh.write(f"{t},{real[i]},{st['mean'][i]:.3f},{st['std'][i]:.3f},"
-                     f"{st['z'][i]:.4f},{st['sp'][i]:.4f},{st['class'][i]}\n")
+            cls = (
+                "motif" if st["z"][i] > 2 else
+                "anti" if st["z"][i] < -2 else "neutral"
+            )
+            writer.writerow([
+                t, int(real[i]), f"{st['mean'][i]:.3f}", f"{st['std'][i]:.3f}",
+                f"{st['z'][i]:.4f}", f"{st['sp'][i]:.4f}", st["class"][i],
+                f"{st['sp'][i]:.4f}", cls, info["base_seed"], info["P"],
+                info["factor"], info["model"],
+            ])
     np.savez_compressed(out_dir / "census.npz", real=real, counts=counts,
-                        triad_names=np.array(TRIAD_NAMES))
+                        triad_names=np.array(TRIAD_NAMES), seed=info["base_seed"],
+                        P=info["P"], factor=info["factor"], model=info["model"])
     with open(out_dir / "pipeline.json", "w") as fh:
         json.dump(info, fh, indent=2)
+    run_summary = {
+        "P": info["P"],
+        "factor": info["factor"],
+        "seed": info["base_seed"],
+        "model": info["model"],
+        "accepted_fraction": info["acceptance_rate"],
+        "rejected_fraction_per_reason": info["rejected_fraction_per_reason"],
+        "seconds_per_random_graph": info["seconds_per_random_graph"],
+    }
+    with open(out_dir / "run_summary.json", "w") as fh:
+        json.dump(run_summary, fh, indent=2)
 
 
 def print_table(name, real, stats_by_model, info_by_model):
@@ -205,6 +230,17 @@ def main():
             "mutual_pairs_real": int(len(g.M)),
             "mutual_pairs_random_mean": float(mutual.mean()),
             "mutual_pairs_random_min_max": [int(mutual.min()), int(mutual.max())],
+            "rejected_fraction_per_reason": gen_summary.get(
+                "rejected_fraction_per_reason",
+                {
+                    key: value for key, value in gen_summary.get("fraction_of_steps", {}).items()
+                    if key.startswith("rejected")
+                },
+            ),
+            "seconds_per_random_graph": gen_summary.get(
+                "seconds_per_random_graph",
+                gen_summary.get("seconds", 0.0) / max(args.P, 1),
+            ),
         }
         out_dir = PROJECT_DIR / "results" / args.name / m
         save_results(out_dir, real, counts, st, info)

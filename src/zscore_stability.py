@@ -74,15 +74,20 @@ def run_stability(g, factors, P, seed, backend="igraph", use_numba=True, verbose
     return real, counts
 
 
-def save_csv(real, counts, factors, path):
+def save_csv(real, counts, factors, path, seed=0, P=0, model="B"):
     with open(path, "w") as fh:
-        fh.write("factor,triad,real,mean_random,std_random,z,class\n")
+        fh.write("factor,triad,real,mean_random,std_random,z,class,k,mean,std,cls,seed,P,model\n")
         for i, f in enumerate(factors):
             z, mean, std = z_scores(real, counts[i])
             for t, name in enumerate(TRIAD_NAMES):
                 cls = classify(z[t]) if name in CONNECTED else "not connected"
+                report_class = (
+                    "motif" if z[t] > Z_THRESHOLD else
+                    "anti" if z[t] < -Z_THRESHOLD else "neutral"
+                )
                 fh.write(f"{f:g},{name},{real[t]},{mean[t]:.3f},{std[t]:.3f},"
-                         f"{z[t]:.4f},{cls}\n")
+                         f"{z[t]:.4f},{cls},{f:g},{mean[t]:.3f},{std[t]:.3f},"
+                         f"{report_class},{seed},{P},{model}\n")
 
 
 def plot(real, counts, factors, name, path, model="B"):
@@ -138,9 +143,18 @@ def main():
 
     out_dir = PROJECT_DIR / "results" / args.name / args.model
     out_dir.mkdir(parents=True, exist_ok=True)
-    save_csv(real, counts, factors, out_dir / "zscore_stability.csv")
+    save_csv(
+        real,
+        counts,
+        factors,
+        out_dir / "zscore_stability.csv",
+        seed=args.seed,
+        P=args.P,
+        model=args.model,
+    )
     np.savez_compressed(out_dir / "zscore_stability_counts.npz", real=real, counts=counts,
-                        factors=np.array(factors), triad_names=np.array(TRIAD_NAMES))
+                        factors=np.array(factors), triad_names=np.array(TRIAD_NAMES),
+                        seed=args.seed, P=args.P, model=args.model)
     plot(real, counts, factors, args.name, out_dir / "zscore_stability.png", args.model)
 
     # table: z-score of each connected triad for each k (+ motif, - anti-motif)

@@ -49,7 +49,9 @@ def run_convergence(g, checkpoints, n_chains, seed, backend="igraph", use_numba=
     """Return a list of rows (dicts): one per chain and checkpoint, plus the real graph."""
     Chain, counter_names = MODELS[model]
     real = triad_census(g.n, g.arcs, backend)
-    rows = [{"chain": -1, "factor": 0.0, "steps": 0,
+    metadata = {"seed": seed, "P": n_chains, "model": model}
+    rows = [{"chain": -1, "factor": 0.0, "steps": 0, "checkpoint": 0.0,
+             "steps_over_m": 0.0, **metadata,
              **dict(zip(TRIAD_NAMES, real.tolist()))}]
     seeds = np.random.SeedSequence(seed).spawn(n_chains)
     t0 = time.time()
@@ -61,8 +63,14 @@ def run_convergence(g, checkpoints, n_chains, seed, backend="igraph", use_numba=
             census = census_of_split(g.n, chain.M, chain.O, backend)
             st = chain.stats()
             row = {"chain": c, "factor": f, "steps": chain.steps_done,
+                   "checkpoint": f, "steps_over_m": chain.steps_done / g.m,
+                   **metadata,
                    **dict(zip(TRIAD_NAMES, census.tolist()))}
             row.update({k: st[k] / max(st["steps"], 1) for k in counter_names})
+            row.update({
+                key.lower().replace(" ", "_"): st[key] / max(st["steps"], 1)
+                for key in counter_names
+            })
             rows.append(row)
             if verbose:
                 print(f"  chain {c + 1}/{n_chains}  {f:>7g} x |E|  ({time.time() - t0:.0f} s)",
