@@ -70,6 +70,12 @@ We implemented null model B as described in the proposal, with the following cha
 %TO DO: Marco
 
 \subsection{Experiments}
+So far we ran the experiments on the smaller datasets (CollegeMsg and email-Eu-core). In the final report we will run them on all the datasets and show all the results.
+A few points came up that were not written explicitly in the proposal:
+\begin{itemize}
+  \item As in Milo et al.\ \cite{milo2004superfamilies}, the significance profile and the motif/anti-motif classification only use the 13 connected triads: 003, 012 and 102 are not motifs by definition, and their counts follow from $n$, $|M|$, $|O|$ and the other 13 counts.
+  \item wiki-Vote has a very low reciprocity: only 5.6\% of its arcs are reciprocated, against 64\% in CollegeMsg and 71\% in email-Eu-core. We initially expected a high reciprocity in all five networks, but a low value makes sense for a voting network.
+\end{itemize}
 
 \small
 \bibliographystyle{abbrv}

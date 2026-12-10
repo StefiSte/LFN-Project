@@ -15,6 +15,11 @@ P.~W. Holland and S.~Leinhardt.
 \newblock Local structure in social networks.
 \newblock {\em Sociological Methodology}, 7:1--45, 1976.
 
+\bibitem{milo2004superfamilies}
+R.~Milo, S.~Itzkovitz, N.~Kashtan, R.~Levitt, S.~Shen-Orr, I.~Ayzenshtat, M.~Sheffer, and U.~Alon.
+\newblock Superfamilies of evolved and designed networks.
+\newblock {\em Science}, 303(5663):1538--1542, 2004.
+
 \bibitem{igraphmanual}
 {The igraph core team}.
 \newblock igraph reference manual: Graph motifs, dyad census and triad census.
