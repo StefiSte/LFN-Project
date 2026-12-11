@@ -1,5 +1,10 @@
 \begin{thebibliography}{1}
 
+\bibitem{berger2009uniform}
+A.~Berger and M.~M{\"u}ller-Hannemann.
+\newblock Uniform sampling of undirected and directed graphs with a fixed degree sequence.
+\newblock arXiv:0912.0685, 2009.
+
 \bibitem{csardi2006igraph}
 G.~Cs{\'a}rdi and T.~Nepusz.
 \newblock The {igraph} software package for complex network research.

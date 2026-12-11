@@ -41,35 +41,21 @@ The triad census counts, for a directed graph, the induced subgraphs on three no
 To make sure that the triad census computes what we expect, we compared it with independent computations: on 300 random graphs with 3 to 11 nodes it matches a brute-force count over all triples of nodes, and on CollegeMsg it matches NetworkX.
 
 \section{What Has Been Done}
-\subsection{Null Model A}
-We implemented null model A with the Markov chain of Berger and M\"uller-Hannemann \cite{berger2009uniform}, as planned in the proposal, with the following implementation choices.
+\subsection{Null Models A and B}
+We implemented both null models as Markov chains of edge swaps, as planned in the proposal: model A runs the chain of Berger and M\"uller-Hannemann \cite{berger2009uniform} on the whole directed graph, while model B splits it into the mutual pairs $M$ and the one-way arcs $O$, and runs undirected swaps in $M$ and the same chain in $O$. The main changes and implementation choices are the following.
 \begin{itemize}
-  \item \textbf{The move.} At each step we draw an \emph{ordered} pair of distinct arcs, so that every move is as likely as its inverse. If the two arcs form a path $x \to y \to z$ closed by $z \to x$, we reverse the triangle, but only if it is induced: if one of $y \to x$, $z \to y$, $x \to z$ already exists, reversing it would duplicate an arc, so the move is rejected. Otherwise we try the swap $(a \to b,\ c \to d) \mapsto (a \to d,\ c \to b)$, rejected if it creates a self-loop or a duplicate arc. Swaps alone can never reverse an induced directed triangle \cite{rao1996markov}, which is why the second move is needed.
-  \item \textbf{No merge rule.} Unlike model B, mutual pairs are created and destroyed freely: on CollegeMsg the random graphs have on average about 622 mutual pairs, against 6{,}458 in the real network. This is the effect of reciprocity that model B removes.
-  \item \textbf{Lookups and Numba.} We only use the hash-table version of the lookups (key $x \cdot n + y$ $\mapsto$ position of the arc, needed to reverse a triangle in place): $O(1)$ expected time per step and $O(|E|)$ space, so model A runs on all five networks. We could not reuse the loop of model B, because its move in $O$ always applies the merge rule and assumes that every triangle is induced, which holds in $O$ but not in a general directed graph. As for B, the loop is compiled with Numba; the random numbers are drawn beforehand, so the compiled and the plain-Python versions return exactly the same graph for the same seed.
-  \item \textbf{Validation.} In the uniformity test on a 6-node graph, whose 795 realizations we enumerate, the sampler reaches all of them with uniform frequencies ($\chi^2$, $p = 0.86$). We added two wrong samplers as controls, and the test detects both: without the triangle reversal, one of the two orientations of a directed 3-cycle is never reached; if a rejected move is retried instead of leaving the graph unchanged, all realizations are reached but not uniformly ($p \approx 10^{-19}$). The test suite also checks that every node keeps its in- and out-degree, that a 3-cycle is reversed after one step, and that Numba and plain Python give the same graph.
-\end{itemize}
-
-\subsection{Null Model B}
-We implemented null model B as described in the proposal, with the following changes and implementation choices.
-\begin{itemize}
-  \item \textbf{Choice of the move.} In the proposal we planned to try a move in $M$ or in $O$ with probability $1/2$ each. Now, at each step, we try a move in $M$ with probability $p_M = |M|/(|M|+|O|)$ and a move in $O$ otherwise. This way every mutual pair and every one-way arc is picked about equally often, even when one of the two sets is much larger than the other (e.g.\ in wiki-Vote $|O| \approx 33\,|M|$). Any fixed $0<p_M<1$ keeps the sampling uniform: it only changes how fast the chain mixes.
-  \item \textbf{Fast lookups.} Before changing the graph, each move must check that the new links are valid: e.g.\ swapping $\{u,v\},\{w,z\} \in M$ into $\{u,z\},\{w,v\}$ requires checking that the new pairs
+  \item \textbf{Choice of the move (model B).} In the proposal we planned to try a move in $M$ or in $O$ with probability $1/2$ each. Now, at each step, we try a move in $M$ with probability $p_M = |M|/(|M|+|O|)$ and a move in $O$ otherwise. This way every mutual pair and every one-way arc is picked about equally often, even when one of the two sets is much larger than the other (e.g.\ in wiki-Vote $|O| \approx 33\,|M|$). Any fixed $0<p_M<1$ keeps the sampling uniform: it only changes how fast the chain mixes.
+  \item \textbf{Reciprocity (model A).} Unlike model B, model A has no merge rule, so mutual pairs are created and destroyed freely: on CollegeMsg its random graphs have on average about 622 mutual pairs, against 6{,}458 in the real network. Model A therefore does not preserve reciprocity, while model B keeps it fixed, so that its z-scores are not driven by reciprocity alone.
+  \item \textbf{Fast lookups.} Before changing the graph, each move must check that the new links are valid: they must not create self-loops or duplicates and, in model B, they must not link a pair of nodes that is already linked in $M$ or in $O$ (merge rule). If the move is valid we apply it by overwriting two entries of the list of arcs (three for a triangle); otherwise the graph stays the same.
+  Scanning the list for every check would take $O(|E|)$ time per step, so next to it we keep lookup structures indexed by pairs of nodes, which also store the position of each arc in the list: this is needed to reverse a directed triangle in place, since its third arc is not sampled but only found from its endpoints. We implemented two versions, which trade off speed and memory:
   \begin{itemize}
-    \item do not create self-loops;
-    \item are not already mutual pairs;
-    \item are not already linked by a one-way arc (in either direction).
+    \item \emph{Version 1 (faster but heavier)}: $n \times n$ matrices (in model B, a boolean matrix for the mutual pairs and an integer matrix with the position of each arc of $O$, or $-1$ if it does not exist).\\
+    $\Rightarrow$ $O(1)$ time per step in the worst case, $\Theta(n^2)$ space: fine for smaller graphs like CollegeMsg, but too heavy for soc-Epinions1 and ego-Twitter.
+    \item \emph{Version 2 (slower but lighter)}: the same structures as hash tables, where we convert the pair $(x,y)$ into the unique integer key $x \cdot n + y$ (with $x<y$ for mutual pairs); in model B we use a hash set of the mutual pairs and a hash map from each one-way arc to its position in $O$.\\
+    $\Rightarrow$ $O(1)$ expected time per step, $O(|E|)$ space, i.e.\ the same order as the graph itself.
   \end{itemize}
-  If the move is valid we apply it by overwriting two entries (three for a triangle) of the lists $M$ and $O$; otherwise the graph stays the same.
-  Scanning $M$ or $O$ for every check would take $O(|E|)$ time per step, so next to the two lists we keep two lookup structures indexed by pairs of nodes. We implemented two versions of them, which trade off speed and memory:
-  \begin{itemize}
-    \item \emph{Version 1 (faster but heavier)}: two $n \times n$ matrices. \texttt{mutual} is a boolean matrix with $\texttt{mutual[x,y]} = 1 \Leftrightarrow \{x,y\}$ is a mutual pair. \texttt{posO} is an integer matrix with $\texttt{posO[x,y]} = k$ if the one-way arc $(x,y)$ is at position $k$ of $O$, and $-1$ if it does not exist. The position is needed to reverse a directed triangle in place, since its third arc is not sampled but only found from its endpoints.\\
-    $\Rightarrow$ $O(1)$ time per step in the worst case, $\Theta(n^2)$ space (which is fine for smaller graphs like wiki-Vote, but it is too heavy for soc-Epinions1 and for ego-Twitter).
-    \item \emph{Version 2 (slower but lighter)}: the same two structures as hash tables, where we convert the pair $(x,y)$ into the unique integer key $x \cdot n + y$ (with $x<y$ for mutual pairs). \texttt{mutual} is used as a hash set of the mutual pairs, \texttt{posO} as a hash map from each one-way arc to its position in $O$.\\
-    $\Rightarrow$ $O(1)$ expected time per step, $O(|M|+|O|) = O(|E|)$ space, i.e.\ the same order as the graph itself (less than 0.5\,GB for soc-Epinions1 and ego-Twitter).
-  \end{itemize}
-  The two versions apply the same checks in the same order to the same random numbers, so for the same seed they return exactly the same random graph; we verified this on 300 small random graphs and on CollegeMsg, email-Eu-core and wiki-Vote. We use version 1 when $n \le 15{,}000$ and version 2 otherwise.
-  \item \textbf{Numba.} The main loop is compiled with Numba, a just-in-time compiler for Python, which makes it about 45 times faster than plain Python.
+  Model A uses only version 2, with a single hash map from each arc of $E$ to its position in the list (it does not distinguish mutual pairs from one-way arcs), so it runs on all five networks. Model B uses version 1 when $n \le 15{,}000$ and version 2 otherwise: the two versions apply the same checks in the same order to the same random numbers, so for the same seed they return exactly the same random graph (verified on 300 small random graphs and on CollegeMsg, email-Eu-core and wiki-Vote).
+  \item \textbf{Numba.} In both models the main loop is compiled with Numba, a just-in-time compiler for Python, which makes it about 45 times faster than plain Python (measured on model B).
 \end{itemize}
 
 \subsection{Execution of ESU and RAND-ESU}
@@ -82,6 +68,8 @@ A few points came up that were not written explicitly in the proposal:
   \item As in Milo et al.\ \cite{milo2004superfamilies}, the significance profile and the motif/anti-motif classification only use the 13 connected triads: 003, 012 and 102 are not motifs by definition, and their counts follow from $n$, $|M|$, $|O|$ and the other 13 counts.
   \item wiki-Vote has a very low reciprocity: only 5.6\% of its arcs are reciprocated, against 64\% in CollegeMsg and 71\% in email-Eu-core. We initially expected a high reciprocity in all five networks, but a low value makes sense for a voting network.
 \end{itemize}
+
+\newpage
 
 \small
 \bibliographystyle{abbrv}
@@ -101,9 +89,9 @@ We also used these sessions to update each other on what we had done.
 \toprule
 \textbf{Member} & \textbf{Contribution to the midterm report} & \textbf{Fraction} \\
 \midrule
-Marco Bruno & ESU and RAND-ESU testing + experiments + report draft (section 2.3) \& review & $1/3$ \\
-Eduardo Pane & Null Model A implementation + experiments + report draft (section 2.1) \& review & $1/3$ \\
-Stefano Zanon & Null Model B implementation + experiments + report draft (section 1.1, 1.2, 2.2) \& review & $1/3$ \\
+Marco Bruno & ESU and RAND-ESU testing + experiments + report draft (section 1.2, 2.2) \& review & $1/3$ \\
+Eduardo Pane & Null Model A implementation + experiments + report draft (section 2.1, 2.3) \& review & $1/3$ \\
+Stefano Zanon & Null Model B implementation + experiments + report draft (section 1.1, 1.2, 2.1, 2.3) \& review & $1/3$ \\
 \bottomrule
 \end{tabular}
 \end{center}
