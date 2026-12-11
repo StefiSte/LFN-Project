@@ -42,7 +42,13 @@ To make sure that the triad census computes what we expect, we compared it with 
 
 \section{What Has Been Done}
 \subsection{Null Model A}
-%TO DO: Eddie
+We implemented null model A with the Markov chain of Berger and M\"uller-Hannemann \cite{berger2009uniform}, as planned in the proposal, with the following implementation choices.
+\begin{itemize}
+  \item \textbf{The move.} At each step we draw an \emph{ordered} pair of distinct arcs, so that every move is as likely as its inverse. If the two arcs form a path $x \to y \to z$ closed by $z \to x$, we reverse the triangle, but only if it is induced: if one of $y \to x$, $z \to y$, $x \to z$ already exists, reversing it would duplicate an arc, so the move is rejected. Otherwise we try the swap $(a \to b,\ c \to d) \mapsto (a \to d,\ c \to b)$, rejected if it creates a self-loop or a duplicate arc. Swaps alone can never reverse an induced directed triangle \cite{rao1996markov}, which is why the second move is needed.
+  \item \textbf{No merge rule.} Unlike model B, mutual pairs are created and destroyed freely: on CollegeMsg the random graphs have on average about 622 mutual pairs, against 6{,}458 in the real network. This is the effect of reciprocity that model B removes.
+  \item \textbf{Lookups and Numba.} We only use the hash-table version of the lookups (key $x \cdot n + y$ $\mapsto$ position of the arc, needed to reverse a triangle in place): $O(1)$ expected time per step and $O(|E|)$ space, so model A runs on all five networks. We could not reuse the loop of model B, because its move in $O$ always applies the merge rule and assumes that every triangle is induced, which holds in $O$ but not in a general directed graph. As for B, the loop is compiled with Numba; the random numbers are drawn beforehand, so the compiled and the plain-Python versions return exactly the same graph for the same seed.
+  \item \textbf{Validation.} In the uniformity test on a 6-node graph, whose 795 realizations we enumerate, the sampler reaches all of them with uniform frequencies ($\chi^2$, $p = 0.86$). We added two wrong samplers as controls, and the test detects both: without the triangle reversal, one of the two orientations of a directed 3-cycle is never reached; if a rejected move is retried instead of leaving the graph unchanged, all realizations are reached but not uniformly ($p \approx 10^{-19}$). The test suite also checks that every node keeps its in- and out-degree, that a 3-cycle is reversed after one step, and that Numba and plain Python give the same graph.
+\end{itemize}
 
 \subsection{Null Model B}
 We implemented null model B as described in the proposal, with the following changes and implementation choices.
