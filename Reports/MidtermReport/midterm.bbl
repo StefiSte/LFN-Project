@@ -1,4 +1,4 @@
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
 
 \bibitem{berger2009uniform}
 A.~Berger and M.~M{\"u}ller-Hannemann.
@@ -25,10 +25,21 @@ R.~Milo, S.~Itzkovitz, N.~Kashtan, R.~Levitt, S.~Shen-Orr, I.~Ayzenshtat, M.~She
 \newblock Superfamilies of evolved and designed networks.
 \newblock {\em Science}, 303(5663):1538--1542, 2004.
 
+\bibitem{ribeiro2014gtries}
+P.~Ribeiro and F.~Silva.
+\newblock {G-Tries}: A data structure for storing and finding subgraphs.
+\newblock {\em Data Mining and Knowledge Discovery}, 28(2):337--377, 2014.
+
 \bibitem{igraphmanual}
 {The igraph core team}.
 \newblock igraph reference manual: Graph motifs, dyad census and triad census.
 \newblock \url{https://igraph.org/c/doc/igraph-Motifs.html}.
+\newblock Accessed December 2026.
+
+\bibitem{igraphsource}
+{The igraph core team}.
+\newblock igraph source code: \texttt{src/misc/motifs.c}.
+\newblock \url{https://github.com/igraph/igraph/blob/master/src/misc/motifs.c}.
 \newblock Accessed December 2026.
 
 \bibitem{wernicke2006esu}

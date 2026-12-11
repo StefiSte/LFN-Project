@@ -30,9 +30,9 @@
 
 \section{Clarifications}
 \subsection{Why Davis?}
-In the report, the motivation starts with ``Sociologists in the 1970s (Davis, Holland \& Leinhardt) \cite{holland1976local}'', but reference \cite{holland1976local} does not include Davis.
+In the proposal, the motivation starts with ``Sociologists in the 1970s (Davis, Holland \& Leinhardt) \cite{holland1976local}'', but reference \cite{holland1976local} does not include Davis.
 ``Davis'' refers to James A.\ Davis, an American sociologist who wrote with Leinhardt ``The Structure of Positive Interpersonal Relations in Small Groups'' \cite{davis1972ranked}.
-In that work each pair of people is classified as Mutual, Asymmetric or Null (mutually Non-positive) i.e. the M/A/N letters that name the 16 triads, and groups are modelled as cliques ordered by a ranking system: this ranked-clusters model is the origin of the hierarchy hypothesis of RQ1, and the triad census of Holland and Leinhardt \cite{holland1976local} builds on these ideas.
+In that work each pair of people is classified as Mutual, Asymmetric or Null (mutually Non-positive) i.e.\ the M/A/N letters that name the 16 triads, and groups are modelled as cliques ordered by a ranking system: this ranked-clusters model is the origin of the hierarchy hypothesis of RQ1, and the triad census of Holland and Leinhardt \cite{holland1976local} builds on these ideas.
 We meant to cite both works, but we forgot to write the reference to Davis and Leinhardt while drafting. The corrected sentence is: ``Sociologists in the 1970s (Davis, Holland \& Leinhardt) \cite{davis1972ranked,holland1976local} \dots''.
 
 \subsection{About python-igraph}
@@ -41,8 +41,18 @@ The triad census counts, for a directed graph, the induced subgraphs on three no
 To make sure that the triad census computes what we expect, we compared it with independent computations: on 300 random graphs with 3 to 11 nodes it matches a brute-force count over all triples of nodes, and on CollegeMsg it matches NetworkX.
 
 \section{What Has Been Done}
+\subsection{Preprocessing and Subgraph Counting}
+We ran the preprocessing and the subgraph counting on all five networks, first on CollegeMsg and then on the other four. The main changes with respect to the proposal are the following.
+\begin{itemize}
+  \item \textbf{Preprocessing.} To work with simple digraphs (no self-loops, no repeated arcs) and prepare them for the null models, we preprocess every dataset by ignoring the timestamps, relabelling the nodes as $0,\dots,n-1$, removing self-loops, merging repeated arcs, and splitting the arcs into the mutual pairs $M$ and the one-way arcs $O$. This split is needed by null model B.
+  \item \textbf{Checking igraph's ESU and RAND-ESU.} To check that the igraph implementations we planned to use do what we expect, we also implemented ESU and RAND-ESU \cite{wernicke2006esu} in Python. In RAND-ESU a branch at level $d$ of the search tree is cut with probability $c_d$ (\texttt{cut\_prob} in igraph), so each triad is reached with probability $q = \prod_d (1-c_d)$ and dividing the number of triads reached by $q$ gives an unbiased estimate, as our implementation does.
+  Our ESU, which counts the three triangle classes 030T, 030C and 300, matches the igraph triad census on all datasets, but comparing the two showed that igraph's RAND-ESU does not rescale: it returns the raw number $\hat{N}$ of triads reached, with $\mathbb{E}[\hat{N}] = q\,N$ where $N$ is the exact count, as we also confirmed by reading its C source code on GitHub \cite{igraphsource} with the help of Claude.
+  For RQ3 we will therefore use igraph, which is much faster, and rescale its counts ourselves.
+  \item \textbf{No G-Tries.} In the proposal we planned to use G-Tries \cite{ribeiro2014gtries} if ESU turned out to be too slow on the largest networks. Exact counting of triads seems to be fast enough on all five networks, so G-Tries will most likely not be needed.
+\end{itemize}
+
 \subsection{Null Models A and B}
-We implemented both null models as Markov chains of edge swaps, as planned in the proposal: model A runs the chain of Berger and M\"uller-Hannemann \cite{berger2009uniform} on the whole directed graph, while model B splits it into the mutual pairs $M$ and the one-way arcs $O$, and runs undirected swaps in $M$ and the same chain in $O$. The main changes and implementation choices are the following.
+We implemented both null models as Markov chains of edge swaps, as planned in the proposal: model A runs the chain of Berger and M\"uller-Hannemann \cite{berger2009uniform} on the whole directed graph, while model B works separately on $M$ and $O$, with undirected swaps in $M$ and the same chain in $O$. The main changes and implementation choices are the following.
 \begin{itemize}
   \item \textbf{Choice of the move (model B).} In the proposal we planned to try a move in $M$ or in $O$ with probability $1/2$ each. Now, at each step, we try a move in $M$ with probability $p_M = |M|/(|M|+|O|)$ and a move in $O$ otherwise. This way every mutual pair and every one-way arc is picked about equally often, even when one of the two sets is much larger than the other (e.g.\ in wiki-Vote $|O| \approx 33\,|M|$). Any fixed $0<p_M<1$ keeps the sampling uniform: it only changes how fast the chain mixes.
   \item \textbf{Reciprocity (model A).} Unlike model B, model A has no merge rule, so mutual pairs are created and destroyed freely: on CollegeMsg its random graphs have on average about 622 mutual pairs, against 6{,}458 in the real network. Model A therefore does not preserve reciprocity, while model B keeps it fixed, so that its z-scores are not driven by reciprocity alone.
@@ -58,11 +68,8 @@ We implemented both null models as Markov chains of edge swaps, as planned in th
   \item \textbf{Numba.} In both models the main loop is compiled with Numba, a just-in-time compiler for Python, which makes it about 45 times faster than plain Python (measured on model B).
 \end{itemize}
 
-\subsection{Execution of ESU and RAND-ESU}
-%TO DO: Marco
-
 \subsection{Experiments}
-So far we ran the experiments on the smaller datasets (CollegeMsg and email-Eu-core). In the final report we will run them on all the datasets and show all the results.
+So far we ran the full experiments on the smaller datasets (CollegeMsg and email-Eu-core). In the final report we will run them on all the datasets and show all the results.
 A few points came up that were not written explicitly in the proposal:
 \begin{itemize}
   \item As in Milo et al.\ \cite{milo2004superfamilies}, the significance profile and the motif/anti-motif classification only use the 13 connected triads: 003, 012 and 102 are not motifs by definition, and their counts follow from $n$, $|M|$, $|O|$ and the other 13 counts.
@@ -89,21 +96,21 @@ We also used these sessions to update each other on what we had done.
 \toprule
 \textbf{Member} & \textbf{Contribution to the midterm report} & \textbf{Fraction} \\
 \midrule
-Marco Bruno & ESU and RAND-ESU testing + experiments + report draft (section 1.2, 2.2) \& review & $1/3$ \\
-Eduardo Pane & Null Model A implementation + experiments + report draft (section 2.1, 2.3) \& review & $1/3$ \\
-Stefano Zanon & Null Model B implementation + experiments + report draft (section 1.1, 1.2, 2.1, 2.3) \& review & $1/3$ \\
+Marco Bruno & ESU and RAND-ESU testing + experiments + report draft (section 1.2, 2.1) \& review & $1/3$ \\
+Eduardo Pane & Null Model A implementation + experiments + report draft (section 2.2, 2.3) \& review & $1/3$ \\
+Stefano Zanon & Null Model B implementation + experiments + report draft (section 1.1, 1.2, 2.1, 2.2, 2.3) \& review & $1/3$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 
 \paragraph{Use of AI tools.}
-We wrote a first draft of each part of the report; Claude reviewed it and improved the text, and rewrote some paragraphs from our drafts and notes, which we then checked and edited.
+We used Claude to check igraph source code. We wrote a first draft of each part of the report; Claude reviewed it and improved the text, and rewrote some paragraphs from our drafts and notes, which we then checked and edited.
 We used AI assistants (Claude, Gemini and Copilot) to write most of the code.
 The algorithms and the implementation choices were discussed among us and with LLMs, and decided by us; AI assistants were useful to speed up the coding process and to find tools we weren't aware of such as Numba.
 The code was checked in three ways:
 \begin{itemize}
-  \item tests, also written with AI assistants (these were checked with the last methods written below);
+  \item tests, also written with AI assistants, also written with AI assistants and themselves checked in the two ways below;
   \item asking Claude or Gemini, in new chats, to review the code and look for errors;
   \item checking manually the most relevant parts of the code.
 \end{itemize}
