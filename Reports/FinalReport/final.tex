@@ -1,0 +1,381 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage[font=small,skip=3pt]{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\titlespacing*{\paragraph}{0pt}{3pt}{0.6em}
+\setlist{nosep,leftmargin=*}
+\setlength{\parskip}{2pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\floatsep}{6pt}
+
+% ---------------------------------------------------------------------
+% DRAFTING COMMANDS (delete them before submitting: if a \todo or a \plot
+% is still in the text, LaTeX will stop with an error and tell you where)
+% ---------------------------------------------------------------------
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\newcommand{\plot}[3]{\fcolorbox{red}{white}{\parbox[c][#2][c]{#1}{\centering\small\textcolor{red}{#3}}}}
+\newcommand{\na}{\textcolor{red}{--}}      % number still missing in a table
+
+% ---------------------------------------------------------------------
+% COURSE RULES
+%  - max 6 pages + references: detailed description of what has been done,
+%    references, link to the code.
+%  - 1 additional page (missing = 0 points): contribution of each member with
+%    the fraction of the work + use of AI tools.
+%  - midterm feedback: "provide all details about models, assumptions,
+%    research questions, algorithms, etc."
+%      research questions -> Sec. 1     models -> Sec. 3.2
+%      algorithms         -> Sec. 3.1-3.2 + Alg. 1
+%      assumptions        -> Sec. 3.4 (methods) and Sec. 4 (data)
+%
+% PAGE BUDGET (6 pages)
+%   1 Introduction 0.7 | 2 Preliminaries 0.4 | 3 Methods 1.6
+%   4 Setup 0.9        | 5 Results 2.0       | 6 Discussion 0.4
+% ---------------------------------------------------------------------
+
+% Small drawing of a triad: \triad{name}{arcs}, nodes a (left), b (top), c (right)
+\newcommand{\triad}[2]{%
+\begin{tikzpicture}[baseline=(a.base),>={Stealth[length=1.4mm,width=1.2mm]},
+  v/.style={circle,fill,inner sep=0.9pt}]
+  \node[v] (a) at (0,0) {}; \node[v] (b) at (0.36,0.56) {}; \node[v] (c) at (0.72,0) {};
+  \foreach \x/\s/\y in {#2} \draw[\s,shorten >=1pt,shorten <=1pt] (\x) -- (\y);
+  \node[font=\scriptsize] at (0.36,-0.27) {#1};
+\end{tikzpicture}}
+
+\title{\vspace{-1.6cm}\textbf{What Kind of Relationship Is This? Testing Classic Triad Theories on Online Networks, Exactly and Approximately}\\[2pt]
+\large Learning from Networks -- Final Report}
+\author{Marco Bruno \and Eduardo Pane \and Stefano Zanon}
+\date{\vspace{-0.6cm}}
+
+\begin{document}
+\maketitle
+\vspace{-0.4cm}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+%\todo{Motivation, about 8 lines. Start from the Motivation section of the proposal and cut it. Order: sociologists of the 1970s studied groups of three \cite{davis1972ranked,holland1976local}; motifs formalised in 2002 \cite{milo2002motifs}; why counts must be compared with random graphs; what is new here: larger online networks and different kinds of relationship.}
+
+Sociologists in the 1970s (Davis, Holland \& Leinhardt) \cite{davis1972ranked,holland1976local} believed that a lot about a group's structure can be seen in groups of three, well before significant patterns of this kind were formalised as network \emph{motifs} \cite{milo2002motifs}.
+Our aim is to study which 3-node patterns are statistically significant in social networks, and whether they match three classic theories: \emph{reciprocity} (links tend to be returned), \emph{triadic closure} (the friends of my friends tend to become my friends \cite{granovetter1973}) and \emph{hierarchy} (links tend to point towards people with a higher status \cite{leskovec2010signed}).
+Comparing the counts with those of random networks, instead of just counting, is fundamental to understand if a pattern is a special feature of a network rather than chance.
+Compared to the original studies, which used small groups of people, we use five much bigger online networks, with different kinds of relationships: two of communication, one of voting, one of trust and one of following.
+On large networks the running time becomes a problem, because every network has to be counted once, plus once for each of its random versions.
+For this reason we also compare exact counting with a faster approximate method, to see if both lead to the same conclusions.
+
+We study the following research questions.
+\begin{enumerate}[label=\textbf{RQ\arabic*.}]
+  \item \textbf{Social theories.} Which 3-node patterns appear more (or less) often than in random networks, and do they match what reciprocity, triadic closure and hierarchy predict? Are these patterns explained by reciprocity alone, or do they reveal something about groups of three?
+  \item \textbf{Kind of relationship.} Do networks with the same kind of relationship (communication, voting, trust, following) have a similar motif ``fingerprint'', regardless of their size and platform?
+  \item \textbf{Exact vs.\ approximate counting.} How much faster is approximate counting (RAND-ESU) than exact counting (ESU) on our networks, and does it identify the same significant motifs?
+\end{enumerate}
+
+\paragraph{Main findings.}
+\todo{Write this last: one sentence per RQ with its most important number. A reader who stops here must know the answers.}
+
+%=====================================================================
+\section{Preliminaries}\label{sec:prelim}
+%=====================================================================
+\paragraph{Notation.}
+Let $G=(V,E)$ be a simple digraph with $n=|V|$ nodes. We split its arcs into the set $M$ of \emph{mutual pairs} and the set $O$ of \emph{one-way arcs}:
+\[
+M = \{\{u,v\} \mid (u,v) \in E \land (v,u) \in E\}, \qquad
+O = \{(u,v) \mid (u,v) \in E \land (v,u) \notin E\}.
+\]
+Pairs in $M$ are unordered, so each one corresponds to two arcs and $|E| = 2|M|+|O|$. The \emph{reciprocity} $r = 2|M|/|E|$ is the fraction of arcs that are returned.
+\paragraph{Triads.}
+A triad is the subgraph \emph{induced} by three nodes. Up to isomorphism there are 16 classes, named by their number of Mutual, Asymmetric and Null pairs \cite{davis1972ranked,holland1976local}. We analyse the 13 connected ones (Figure~\ref{fig:triads}), as in \cite{milo2004superfamilies}: the counts of the other three (003, 012, 102) follow from $n$, $|M|$, $|O|$ and the other 13.
+
+\begin{figure}[h]
+\centering
+\triad{021D}{b/->/a,b/->/c}\hfill
+\triad{021U}{a/->/b,c/->/b}\hfill
+\triad{021C}{a/->/b,b/->/c}\hfill
+\triad{111D}{a/<->/b,c/->/b}\hfill
+\triad{111U}{a/<->/b,b/->/c}\hfill
+\triad{201}{a/<->/b,b/<->/c}\hfill\vrule\hfill
+\triad{030T}{a/->/b,c/->/b,a/->/c}\hfill
+\triad{030C}{b/->/a,c/->/b,a/->/c}\hfill
+\triad{120D}{b/->/a,b/->/c,a/<->/c}\hfill
+\triad{120U}{a/->/b,c/->/b,a/<->/c}\hfill
+\triad{120C}{a/->/b,b/->/c,a/<->/c}\hfill
+\triad{210}{a/->/b,b/<->/c,a/<->/c}\hfill
+\triad{300}{a/<->/b,b/<->/c,a/<->/c}
+\caption{The 13 connected triads: open (left) and closed (right).}
+\label{fig:triads}
+\end{figure}
+
+\paragraph{Computational problem.}
+Given $G$, compute the number $N_i$ of induced occurrences of each connected triad $i$, and decide whether $N_i$ is significantly larger or smaller than in a random graph with the same constraints as $G$ (Section~\ref{sec:null}).
+
+%=====================================================================
+\section{Methods}
+%=====================================================================
+\subsection{Counting triads}
+\paragraph{Exact.}
+ESU \cite{wernicke2006esu} enumerates every connected induced 3-node subgraph exactly once.
+\todo{3--4 lines on how it works: the search tree with three levels (start node, second node, third node), the rule ``only nodes with a larger id'' and the exclusive neighbourhood, and why together they avoid counting a triad twice. Say which function produces the counts used for the z-scores: igraph's triad census \cite{csardi2006igraph}. Add the time complexity.}
+
+\paragraph{Approximate.}
+RAND-ESU \cite{wernicke2006esu} visits the same tree, but cuts each branch at level $d$ with probability $c_d$. Every triad is then reached with probability $q = \prod_{d=1}^{3}(1-c_d)$. If $\hat N_i$ is the number of triads of class $i$ reached, then $\mathbb{E}[\hat N_i] = q\,N_i$, so $\hat N_i / q$ is an unbiased estimate of $N_i$.
+igraph returns the raw $\hat N_i$, and we divide by $q$ ourselves.
+
+\subsection{Null models}\label{sec:null}
+Both models sample uniformly among the simple digraphs on $V$ that satisfy some constraints:
+\begin{itemize}
+  \item \textbf{Model A} keeps the in- and out-degree of every node.
+  \item \textbf{Model B} also keeps, for every node, its number of mutual pairs, and therefore its one-way in- and out-degree \cite{milo2002motifs}. The reciprocity of $G$ is preserved.
+\end{itemize}
+A pattern that is significant only under A can be explained by reciprocity; one that is significant under both says something about groups of three \cite{faust2007verylocal}.
+We sample with Markov chains of local moves (Algorithm~\ref{alg:step}), started from $G$. Model A is the chain of Berger and M\"uller-Hannemann \cite{berger2009uniform}: swaps alone cannot reverse a directed triangle, so the chain needs a second kind of move. Model B applies undirected swaps to $M$ and the moves of A to $O$, with $p_M = |M|/(|M|+|O|)$.
+
+\begin{algorithm}[h]
+\caption{One step of the two chains. If a condition fails, the graph stays the same and the step still counts.}
+\label{alg:step}
+\small
+\begin{algorithmic}[1]
+\Procedure{StepA}{$E$}
+  \State draw two distinct arcs $(a,b),(c,d)$ uniformly from $E$
+  \If{they form a path $x \to y \to z$ with $x \neq z$, and $(z,x) \in E$}
+    \State \textbf{if} the triangle is induced (no reverse arc exists) \textbf{then} reverse its three arcs
+  \ElsIf{$a \neq d$, $c \neq b$ and $(a,d),(c,b) \notin E$}
+    \State replace $(a,b),(c,d)$ with $(a,d),(c,b)$
+  \EndIf
+\EndProcedure
+\Procedure{StepB}{$M,O$}
+  \If{a uniform random number in $[0,1)$ is smaller than $p_M$}
+    \State draw two distinct pairs $\{a,b\},\{c,d\}$ uniformly from $M$, and orient each at random
+    \If{$a \neq d$, $c \neq b$ and neither $a,d$ nor $c,b$ are linked in $M$ or $O$} \Comment{merge rule}
+      \State replace $\{a,b\},\{c,d\}$ with $\{a,d\},\{c,b\}$
+    \EndIf
+  \Else
+    \State \Call{StepA}{$O$}, where a swap also needs $a,d$ and $c,b$ not to be linked in $M$ or $O$ \Comment{merge rule}
+  \EndIf
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Why the sampling is uniform.}
+\todo{3--4 lines: (i) every move is as likely as its inverse, for any fixed $p_M$; (ii) a rejected move leaves the graph unchanged instead of being redrawn; (iii) every valid graph can be reached: proved for A in \cite{berger2009uniform}, assumed for B.}
+
+\paragraph{Data structures.}
+\todo{4--5 lines, shortened from the midterm: arc list for sampling + lookup table for the checks; $n \times n$ matrices ($O(1)$ worst case, $\Theta(n^2)$ space) for B when $n \le 15{,}000$; hash tables ($O(1)$ expected, $O(|E|)$ space) otherwise and always for A. Total cost of one random graph with $k|E|$ steps: $O(k|E|)$ expected.}
+
+\subsection{Significance and predictions of the theories}
+With $\mu_i,\sigma_i$ the mean and standard deviation of $N_i$ over $P$ random graphs, we use the $z$-score and the significance profile \cite{milo2004superfamilies}
+\[ z_i = \frac{N_i-\mu_i}{\sigma_i}, \qquad SP_i = \frac{z_i}{\sqrt{\sum_j z_j^2}} . \]
+Triad $i$ is a \emph{motif} if $z_i > 2$ and an \emph{anti-motif} if $z_i < -2$. The $SP$ removes the effect of network size, so we compare two networks (RQ2) through the Pearson correlation of their profiles.
+Table~\ref{tab:pred} translates each theory into a prediction that our data can contradict.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lllc@{}}
+\toprule
+\textbf{Theory} & \textbf{Idea} & \textbf{Prediction} & \textbf{Model} \\
+\midrule
+Reciprocity & links tend to be returned & $|M|$ larger than in the random graphs & A \\
+Triadic closure \cite{granovetter1973} & friends of friends become friends & closed triads $z>2$, open triads $z<-2$ & A, B \\
+Hierarchy \cite{leskovec2010signed} & links point to higher status & 030T $z>2$, 030C $z<-2$ & A, B \\
+\bottomrule
+\end{tabular}
+\caption{What each theory predicts. \todo{Agree on this table, and on when a theory counts as ``supported'', before looking at the new results.}}
+\label{tab:pred}
+\end{table}
+
+\subsection{Assumptions}\label{sec:assumptions}
+\begin{itemize}
+  \item \textbf{Null models.} The chain of B can reach every valid graph (tested only on small graphs, Section~\ref{sec:setup}), and $k|E|$ steps are enough to forget the starting graph (checked in Section~\ref{sec:conv}).
+  \item \textbf{Statistics.} $|z|>2$ is a convention, not an exact test: the counts of different triads are not independent, and we look at $13 \times 2$ of them for each network, so values close to the threshold must be read with care.
+\end{itemize}
+
+%=====================================================================
+\section{Experimental Setup}\label{sec:setup}
+%=====================================================================
+\paragraph{Data and preprocessing.}
+We use five directed networks from SNAP \cite{snap2014} (Table~\ref{tab:data}).
+We preprocess them into simple digraphs: we ignore timestamps, merge repeated arcs, remove self-loops and relabel the nodes as $0,\dots,n-1$.
+\todo{1--2 lines: CollegeMsg goes from 59{,}835 messages to 20{,}296 arcs; email-Eu-core loses 642 self-loops, and the 19 nodes left without arcs are kept in $n$.}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+\textbf{Network} & \textbf{Relationship} & \textbf{Arc $A \to B$} & $n$ & $|E|$ & $|M|$ & $|O|$ & $r$ \\
+\midrule
+email-Eu-core \cite{leskovec2007densification} & communication & $A$ emailed $B$ & 1{,}005 & 24{,}929 & 8{,}865 & 7{,}199 & 0.71 \\
+CollegeMsg \cite{panzarasa2009collegemsg} & communication & $A$ messaged $B$ & 1{,}899 & 20{,}296 & 6{,}458 & 7{,}380 & 0.64 \\
+wiki-Vote \cite{leskovec2010signed} & voting & $A$ voted on $B$ & 7{,}115 & 103{,}689 & 2{,}927 & 97{,}835 & 0.06 \\
+soc-Epinions1 \cite{richardson2003trust} & trust & $A$ trusts $B$ & 75{,}879 & 508{,}837 & 103{,}097 & 302{,}643 & 0.41 \\
+ego-Twitter \cite{mcauley2012circles} & following & $A$ follows $B$ & 81{,}306 & 1{,}768{,}135 & 425{,}839 & 916{,}457 & 0.48 \\
+\bottomrule
+\end{tabular}
+\caption{The networks after preprocessing: nodes $n$, arcs $|E|$, mutual pairs $|M|$, one-way arcs $|O|$, reciprocity $r = 2|M|/|E|$.}
+\label{tab:data}
+\end{table}
+
+\paragraph{Assumptions on the data.}
+A relationship is a static, unweighted arc: we lose time and the number of messages. wiki-Vote does not separate votes in favour and against. ego-Twitter is a union of ego networks, not a random sample of Twitter.
+
+\paragraph{Implementation and machines.}
+Python, with python-igraph \cite{csardi2006igraph} for counting and Numba to compile the loops of the two chains.
+\todo{Versions (Python, igraph, Numba), machine used for each experiment. All the times of RQ3 must come from the same machine.}
+The code is available at \url{https://github.com/StefiSte/LFN-Project}.
+
+\paragraph{Parameters.}
+$P = 100$ random graphs per network and model, each from an independent chain of $k|E|$ steps with its own seed. \todo{Final $k$, the same for all networks if possible. If $P$ or $k$ is smaller on the large networks, say it here.}
+
+\paragraph{Validation.}
+\begin{itemize}
+  \item \emph{Samplers}: on graphs with 6--7 nodes, where all valid graphs can be listed, both chains reach every graph with equal frequency (chi-square test). \todo{Give the number of graphs, runs and $p$-values. The B test in \texttt{Tests/uniformity\_test} still uses $p_M=1/2$, the newer one in \texttt{test\_null\_model\_b.py} uses the final code: quote that one.}
+  \item \emph{Counting}: the triad census matches a brute-force count on 300 random graphs with 3--11 nodes, and NetworkX on CollegeMsg.
+  \item \emph{Data structures}: in model B, matrices and hash tables return the same random graph for the same seed.
+\end{itemize}
+
+%=====================================================================
+\section{Results}
+%=====================================================================
+% Rule for every subsection: first sentence = the answer, then the numbers,
+% then the explanation.
+
+\subsection{How many steps are needed?}\label{sec:conv}
+\todo{3--4 lines. On CollegeMsg, model B: counts stop drifting after about $5|E|$ steps, and the $z$-scores do not change from $10|E|$ to $1000|E|$. Repeat at least on soc-Epinions1. Report the fraction of rejected moves (merge rule: 7.4\% on CollegeMsg).}
+
+\begin{figure}[h]
+\centering
+\plot{0.95\textwidth}{2.6cm}{Convergence: triad count vs.\ steps$/|E|$, for 2--3 representative triads (e.g.\ 030T, 201, 300), models A and B}
+\caption{\todo{Convergence of the triad counts.}}
+\label{fig:conv}
+\end{figure}
+
+\subsection{RQ1: social theories}
+% z-scores already filled in: P = 100, 100|E| steps, from Backup/results (Dec 10).
+% They are preliminary: replace them all with the final run.
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}l *{10}{>{\raggedleft\arraybackslash}p{1.02cm}}@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{email-Eu-core}} & \multicolumn{2}{c}{\textbf{CollegeMsg}} & \multicolumn{2}{c}{\textbf{wiki-Vote}} & \multicolumn{2}{c}{\textbf{soc-Epinions1}} & \multicolumn{2}{c}{\textbf{ego-Twitter}} \\
+\textbf{Triad} & A & B & A & B & A & B & A & B & A & B \\
+\midrule
+021D & \na & $-33.1$  & $-89.1$ & $5.3$   & \na & \na & \na & \na & \na & \na \\
+021U & \na & $-47.6$  & $-98.1$ & $10.0$  & \na & \na & \na & \na & \na & \na \\
+021C & \na & $-28.9$  & $-96.4$ & $8.7$   & \na & \na & \na & \na & \na & \na \\
+111D & \na & $-68.5$  & $39.6$  & $9.4$   & \na & \na & \na & \na & \na & \na \\
+111U & \na & $-78.1$  & $54.3$  & $11.1$  & \na & \na & \na & \na & \na & \na \\
+201  & \na & $-100.7$ & $474.9$ & $6.6$   & \na & \na & \na & \na & \na & \na \\
+\midrule
+030T & \na & $22.2$   & $-48.2$ & $-6.4$  & \na & \na & \na & \na & \na & \na \\
+030C & \na & $5.0$    & $-46.1$ & $-3.2$  & \na & \na & \na & \na & \na & \na \\
+120D & \na & $32.1$   & $0.2$   & $-2.5$  & \na & \na & \na & \na & \na & \na \\
+120U & \na & $48.0$   & $-13.5$ & $-6.9$  & \na & \na & \na & \na & \na & \na \\
+120C & \na & $25.1$   & $-23.3$ & $-8.1$  & \na & \na & \na & \na & \na & \na \\
+210  & \na & $70.3$   & $25.9$  & $-11.6$ & \na & \na & \na & \na & \na & \na \\
+300  & \na & $87.6$   & $151.6$ & $-2.5$  & \na & \na & \na & \na & \na & \na \\
+\midrule
+$|M|$ & \na & fixed & \na & fixed & \na & fixed & \na & fixed & \na & fixed \\
+\bottomrule
+\end{tabular}
+\caption{$z$-scores of the open triads (top), of the closed triads (middle) and of the number of mutual pairs (bottom). \todo{Preliminary values: $P=100$, $100|E|$ steps.}}
+\label{tab:z}
+\end{table}
+
+\paragraph{Reciprocity.}
+\todo{$|M|$ real vs.\ model A: e.g.\ 6{,}458 vs.\ about 621 on CollegeMsg. Does it also hold on wiki-Vote, where $r$ is only 0.06?}
+\paragraph{Triadic closure.}
+\todo{Under B, email-Eu-core fits the prediction perfectly (all closed triads are motifs, all open ones anti-motifs), while CollegeMsg does the exact opposite. Check that this holds in the final run, then explain it.}
+\paragraph{Hierarchy.}
+\todo{030T vs.\ 030C. On email-Eu-core both are motifs, on CollegeMsg both are anti-motifs: the prediction is only half satisfied in both cases.}
+\paragraph{Reciprocity or groups of three?}
+\todo{Which triads change class between A and B? On CollegeMsg, 210 and 300 are motifs under A and anti-motifs under B, so their excess under A comes from reciprocity alone.}
+
+\subsection{RQ2: kind of relationship}
+\todo{First sentence: do networks with the same relationship look alike? We expected the two communication networks to be the most similar, but under B their profiles are strongly \emph{anti}-correlated (preliminary: $-0.86$). Possible explanation: colleagues who work in groups vs.\ private one-to-one messages. Then wiki-Vote vs.\ soc-Epinions1, where we expected a shared hierarchy pattern.}
+
+\begin{figure}[h]
+\centering
+\plot{0.60\textwidth}{3.6cm}{Significance profiles under B:\\13 triads on the $x$ axis, one line per network}\hfill
+\plot{0.34\textwidth}{3.6cm}{Heatmap of the $5 \times 5$\\correlations under B}
+\caption{\todo{Significance profiles of the five networks and their correlations.}}
+\label{fig:sp}
+\end{figure}
+
+\subsection{RQ3: exact vs.\ approximate counting}
+\todo{4--5 lines on Table~\ref{tab:rq3}. For the same $q$, compare cutting at the first, second or last level: the later the cut, the smaller the error, but the speedup changes too. Rare triads such as 030C have the largest errors. Then the question that matters: are the motifs of RQ1 the same, if both the real and the random graphs are counted with RAND-ESU?}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lcrrrrr@{}}
+\toprule
+\textbf{Network} & $(c_1,c_2,c_3)$ & $q$ & \textbf{ESU (s)} & \textbf{Speedup} & \textbf{Mean / max rel.\ error} & \textbf{Same classes} \\
+\midrule
+wiki-Vote     & $(0,0,0.9)$ & 0.1 & \na & \na & \na & \na\,/\,13 \\
+wiki-Vote     & $(0,0.9,0)$ & 0.1 & \na & \na & \na & \na\,/\,13 \\
+wiki-Vote     & $(0.9,0,0)$ & 0.1 & \na & \na & \na & \na\,/\,13 \\
+soc-Epinions1 & \na & \na & \na & \na & \na & \na\,/\,13 \\
+ego-Twitter   & \na & \na & \na & \na & \na & \na\,/\,13 \\
+\bottomrule
+\end{tabular}
+\caption{ESU vs.\ RAND-ESU, both from igraph. \todo{Number of runs per row.} The last column counts the triads with the same class (motif, anti-motif, neither) as in Table~\ref{tab:z}, model B.}
+\label{tab:rq3}
+\end{table}
+
+%=====================================================================
+\section{Discussion and Conclusions}
+%=====================================================================
+\todo{One short paragraph per RQ: the answer, and how sure we are of it. Say clearly which of our expectations turned out to be wrong.}
+
+\paragraph{Limitations.}
+\todo{Only the consequences on our conclusions, the assumptions are already in Sections~\ref{sec:assumptions} and~\ref{sec:setup}. The main one for RQ2: only communication has two networks, so ``same relationship, same fingerprint'' is tested on a single pair.}
+
+\paragraph{Future work.}
+\todo{1--2 lines: 4-node motifs, more networks per kind of relationship.}
+
+\newpage
+\small
+\bibliographystyle{abbrv}
+\bibliography{refs}
+
+%=====================================================================
+\newpage
+\normalsize
+\section*{Contributions and Use of AI Tools}
+%=====================================================================
+\paragraph{Contribution of each member (whole project).}
+\todo{One or two sentences on how you organised the work.}
+
+\begin{center}
+\begin{tabular}{@{}p{3.2cm}p{10.2cm}r@{}}
+\toprule
+\textbf{Member} & \textbf{Contribution} & \textbf{Fraction} \\
+\midrule
+Marco Bruno & \todo{ESU and RAND-ESU, RQ3 experiments, sections \dots} & \todo{$\cdot/\cdot$} \\
+Eduardo Pane & \todo{Null model A, experiments \dots, sections \dots} & \todo{$\cdot/\cdot$} \\
+Stefano Zanon & \todo{Null model B, experiments \dots, sections \dots} & \todo{$\cdot/\cdot$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Use of AI tools.}
+\todo{Update the midterm version. Which tools and who used them, separately for: code, tests, experiments, structure of this report (drafted with Claude), text, analysis of the results. Then how you checked the output.}
+
+\end{document}
