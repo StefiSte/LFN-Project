@@ -1,0 +1,80 @@
+% !TEX root = ../final.tex
+%=====================================================================
+\section{Methods}
+%=====================================================================
+\subsection{Counting triads}
+\paragraph{Exact.}
+ESU \cite{wernicke2006esu} enumerates every connected induced 3-node subgraph exactly once.
+\todo{3--4 lines on how it works: the search tree with three levels (start node, second node, third node), the rule ``only nodes with a larger id'' and the exclusive neighbourhood, and why together they avoid counting a triad twice. Say which function produces the counts used for the z-scores: igraph's triad census \cite{csardi2006igraph}. Add the time complexity.}
+
+\paragraph{Approximate.}
+RAND-ESU \cite{wernicke2006esu} visits the same tree, but cuts each branch at level $d$ with probability $c_d$. Every triad is then reached with probability $q = \prod_{d=1}^{3}(1-c_d)$. If $\hat N_i$ is the number of triads of class $i$ reached, then $\mathbb{E}[\hat N_i] = q\,N_i$, so $\hat N_i / q$ is an unbiased estimate of $N_i$.
+igraph returns the raw $\hat N_i$, and we divide by $q$ ourselves.
+
+\subsection{Null models}\label{sec:null}
+Both models sample uniformly among the simple digraphs on $V$ that satisfy some constraints:
+\begin{itemize}
+  \item \textbf{Model A} keeps the in- and out-degree of every node.
+  \item \textbf{Model B} also keeps, for every node, its number of mutual pairs, and therefore its one-way in- and out-degree \cite{milo2002motifs}. The reciprocity of $G$ is preserved.
+\end{itemize}
+A pattern that is significant only under A can be explained by reciprocity; one that is significant under both says something about groups of three \cite{faust2007verylocal}.
+We sample with Markov chains of local moves (Algorithm~\ref{alg:step}), started from $G$. Model A is the chain of Berger and M\"uller-Hannemann \cite{berger2009uniform}: swaps alone cannot reverse a directed triangle, so the chain needs a second kind of move. Model B applies undirected swaps to $M$ and the moves of A to $O$, with $p_M = |M|/(|M|+|O|)$.
+
+\begin{algorithm}[h]
+\caption{One step of the two chains. If a condition fails, the graph stays the same and the step still counts.}
+\label{alg:step}
+\small
+\begin{algorithmic}[1]
+\Procedure{StepA}{$E$}
+  \State draw two distinct arcs $(a,b),(c,d)$ uniformly from $E$
+  \If{they form a path $x \to y \to z$ with $x \neq z$, and $(z,x) \in E$}
+    \State \textbf{if} the triangle is induced (no reverse arc exists) \textbf{then} reverse its three arcs
+  \ElsIf{$a \neq d$, $c \neq b$ and $(a,d),(c,b) \notin E$}
+    \State replace $(a,b),(c,d)$ with $(a,d),(c,b)$
+  \EndIf
+\EndProcedure
+\Procedure{StepB}{$M,O$}
+  \If{a uniform random number in $[0,1)$ is smaller than $p_M$}
+    \State draw two distinct pairs $\{a,b\},\{c,d\}$ uniformly from $M$, and orient each at random
+    \If{$a \neq d$, $c \neq b$ and neither $a,d$ nor $c,b$ are linked in $M$ or $O$} \Comment{merge rule}
+      \State replace $\{a,b\},\{c,d\}$ with $\{a,d\},\{c,b\}$
+    \EndIf
+  \Else
+    \State \Call{StepA}{$O$}, where a swap also needs $a,d$ and $c,b$ not to be linked in $M$ or $O$ \Comment{merge rule}
+  \EndIf
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Why the sampling is uniform.}
+\todo{3--4 lines: (i) every move is as likely as its inverse, for any fixed $p_M$; (ii) a rejected move leaves the graph unchanged instead of being redrawn; (iii) every valid graph can be reached: proved for A in \cite{berger2009uniform}, assumed for B.}
+
+\paragraph{Data structures.}
+\todo{4--5 lines, shortened from the midterm: arc list for sampling + lookup table for the checks; $n \times n$ matrices ($O(1)$ worst case, $\Theta(n^2)$ space) for B when $n \le 15{,}000$; hash tables ($O(1)$ expected, $O(|E|)$ space) otherwise and always for A. Total cost of one random graph with $k|E|$ steps: $O(k|E|)$ expected.}
+
+\subsection{Significance and predictions of the theories}
+With $\mu_i,\sigma_i$ the mean and standard deviation of $N_i$ over $P$ random graphs, we use the $z$-score and the significance profile \cite{milo2004superfamilies}
+\[ z_i = \frac{N_i-\mu_i}{\sigma_i}, \qquad SP_i = \frac{z_i}{\sqrt{\sum_j z_j^2}} . \]
+Triad $i$ is a \emph{motif} if $z_i > 2$ and an \emph{anti-motif} if $z_i < -2$. The $SP$ removes the effect of network size, so we compare two networks (RQ2) through the Pearson correlation of their profiles.
+Table~\ref{tab:pred} translates each theory into a prediction that our data can contradict.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lllc@{}}
+\toprule
+\textbf{Theory} & \textbf{Idea} & \textbf{Prediction} & \textbf{Model} \\
+\midrule
+Reciprocity & links tend to be returned & $|M|$ larger than in the random graphs & A \\
+Triadic closure \cite{granovetter1973} & friends of friends become friends & closed triads $z>2$, open triads $z<-2$ & A, B \\
+Hierarchy \cite{leskovec2010signed} & links point to higher status & 030T $z>2$, 030C $z<-2$ & A, B \\
+\bottomrule
+\end{tabular}
+\caption{What each theory predicts. \todo{Agree on this table, and on when a theory counts as ``supported'', before looking at the new results.}}
+\label{tab:pred}
+\end{table}
+
+\subsection{Assumptions}\label{sec:assumptions}
+\begin{itemize}
+  \item \textbf{Null models.} The chain of B can reach every valid graph (tested only on small graphs, Section~\ref{sec:setup}), and $k|E|$ steps are enough to forget the starting graph (checked in Section~\ref{sec:conv}).
+  \item \textbf{Statistics.} $|z|>2$ is a convention, not an exact test: the counts of different triads are not independent, and we look at $13 \times 2$ of them for each network, so values close to the threshold must be read with care.
+\end{itemize}

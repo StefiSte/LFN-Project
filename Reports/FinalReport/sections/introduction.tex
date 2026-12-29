@@ -1,0 +1,22 @@
+% !TEX root = ../final.tex
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+%\todo{Motivation, about 8 lines. Start from the Motivation section of the proposal and cut it. Order: sociologists of the 1970s studied groups of three \cite{davis1972ranked,holland1976local}; motifs formalised in 2002 \cite{milo2002motifs}; why counts must be compared with random graphs; what is new here: larger online networks and different kinds of relationship.}
+
+Sociologists in the 1970s (Davis, Holland \& Leinhardt) \cite{davis1972ranked,holland1976local} believed that a lot about a group's structure can be seen in groups of three, well before significant patterns of this kind were formalised as network \emph{motifs} \cite{milo2002motifs}.
+Our aim is to study which 3-node patterns are statistically significant in social networks, and whether they match three classic theories: \emph{reciprocity} (links tend to be returned), \emph{triadic closure} (the friends of my friends tend to become my friends \cite{granovetter1973}) and \emph{hierarchy} (links tend to point towards people with a higher status \cite{leskovec2010signed}).
+Comparing the counts with those of random networks, instead of just counting, is fundamental to understand if a pattern is a special feature of a network rather than chance.
+Compared to the original studies, which used small groups of people, we use five much bigger online networks, with different kinds of relationships: two of communication, one of voting, one of trust and one of following.
+On large networks the running time becomes a problem, because every network has to be counted once, plus once for each of its random versions.
+For this reason we also compare exact counting with a faster approximate method, to see if both lead to the same conclusions.
+
+We study the following research questions.
+\begin{enumerate}[label=\textbf{RQ\arabic*.}]
+  \item \textbf{Social theories.} Which 3-node patterns appear more (or less) often than in random networks, and do they match what reciprocity, triadic closure and hierarchy predict? Are these patterns explained by reciprocity alone, or do they reveal something about groups of three?
+  \item \textbf{Kind of relationship.} Do networks with the same kind of relationship (communication, voting, trust, following) have a similar motif ``fingerprint'', regardless of their size and platform?
+  \item \textbf{Exact vs.\ approximate counting.} How much faster is approximate counting (RAND-ESU) than exact counting (ESU) on our networks, and does it identify the same significant motifs?
+\end{enumerate}
+
+\paragraph{Main findings.}
+\todo{Write this last: one sentence per RQ with its most important number. A reader who stops here must know the answers.}

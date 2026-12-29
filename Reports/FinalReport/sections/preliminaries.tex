@@ -1,0 +1,35 @@
+% !TEX root = ../final.tex
+%=====================================================================
+\section{Preliminaries}\label{sec:prelim}
+%=====================================================================
+\paragraph{Notation.}
+Let $G=(V,E)$ be a simple digraph with $n=|V|$ nodes. We split its arcs into the set $M$ of \emph{mutual pairs} and the set $O$ of \emph{one-way arcs}:
+\[
+M = \{\{u,v\} \mid (u,v) \in E \land (v,u) \in E\}, \qquad
+O = \{(u,v) \mid (u,v) \in E \land (v,u) \notin E\}.
+\]
+Pairs in $M$ are unordered, so each one corresponds to two arcs and $|E| = 2|M|+|O|$. The \emph{reciprocity} $r = 2|M|/|E|$ is the fraction of arcs that are returned.
+\paragraph{Triads.}
+A triad is the subgraph \emph{induced} by three nodes. Up to isomorphism there are 16 classes, named by their number of Mutual, Asymmetric and Null pairs \cite{davis1972ranked,holland1976local}. We analyse the 13 connected ones (Figure~\ref{fig:triads}), as in \cite{milo2004superfamilies}: the counts of the other three (003, 012, 102) follow from $n$, $|M|$, $|O|$ and the other 13.
+
+\begin{figure}[h]
+\centering
+\triad{021D}{b/->/a,b/->/c}\hfill
+\triad{021U}{a/->/b,c/->/b}\hfill
+\triad{021C}{a/->/b,b/->/c}\hfill
+\triad{111D}{a/<->/b,c/->/b}\hfill
+\triad{111U}{a/<->/b,b/->/c}\hfill
+\triad{201}{a/<->/b,b/<->/c}\hfill\vrule\hfill
+\triad{030T}{a/->/b,c/->/b,a/->/c}\hfill
+\triad{030C}{b/->/a,c/->/b,a/->/c}\hfill
+\triad{120D}{b/->/a,b/->/c,a/<->/c}\hfill
+\triad{120U}{a/->/b,c/->/b,a/<->/c}\hfill
+\triad{120C}{a/->/b,b/->/c,a/<->/c}\hfill
+\triad{210}{a/->/b,b/<->/c,a/<->/c}\hfill
+\triad{300}{a/<->/b,b/<->/c,a/<->/c}
+\caption{The 13 connected triads: open (left) and closed (right).}
+\label{fig:triads}
+\end{figure}
+
+\paragraph{Computational problem.}
+Given $G$, compute the number $N_i$ of induced occurrences of each connected triad $i$, and decide whether $N_i$ is significantly larger or smaller than in a random graph with the same constraints as $G$ (Section~\ref{sec:null}).
