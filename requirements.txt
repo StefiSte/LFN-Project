@@ -3,4 +3,5 @@ numba>=0.61             # compiles the loops of the null models and of the fast 
 python-igraph>=1.0      # ESU, RAND-ESU, and the reference for the triad census
 matplotlib>=3.10
 pytest>=8.3
-networkx>=3.4           # only to check the triad census in the tests
+networkx>=3.4           # only for the tests: a check of the triad census
+scipy>=1.14             # only for the tests: chi-square

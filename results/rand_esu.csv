@@ -1,0 +1,9 @@
+network,model,method,same class,different
+email-Eu-core,A,cut 0 0 0.9,12,111D
+email-Eu-core,A,cut 0 0.9 0,12,111D
+email-Eu-core,B,cut 0 0 0.9,12,030C
+email-Eu-core,B,cut 0 0.9 0,11,021D 021C
+CollegeMsg,A,cut 0 0 0.9,13,
+CollegeMsg,A,cut 0 0.9 0,13,
+CollegeMsg,B,cut 0 0 0.9,5,021D 021U 111D 111U 030C 201 120D 300
+CollegeMsg,B,cut 0 0.9 0,3,021D 021U 021C 111D 111U 030T 030C 201 120D 300

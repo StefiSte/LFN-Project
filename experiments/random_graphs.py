@@ -171,7 +171,7 @@ def main():
             for model in args.models:
                 run(network, model, args.graphs, args.steps, args.seed, args.workers)
     except KeyboardInterrupt:
-        print("\nstopped: run the same command again to continue from here")
+        raise SystemExit("\nstopped: run the same command again to continue from here") from None
 
 
 if __name__ == "__main__":

@@ -1,0 +1,25 @@
+network,model,move,fraction
+email-Eu-core,A,accepted swap,0.726893
+email-Eu-core,A,accepted triangle,0.0002372
+email-Eu-core,A,rejected self-loop,0.0041572
+email-Eu-core,A,rejected duplicate,0.268712
+email-Eu-core,B,no change,0.0055549
+email-Eu-core,B,accepted M swap,0.367605
+email-Eu-core,B,accepted O swap,0.329226
+email-Eu-core,B,accepted triangle,9.7e-06
+email-Eu-core,B,rejected self-loop,0.0035966
+email-Eu-core,B,rejected duplicate,0.170618
+email-Eu-core,B,rejected merge rule,0.122766
+email-Eu-core,B,rejected not a triangle,0.0006252
+CollegeMsg,A,accepted swap,0.840503
+CollegeMsg,A,accepted triangle,0.0001138
+CollegeMsg,A,rejected self-loop,0.0034077
+CollegeMsg,A,rejected duplicate,0.155976
+CollegeMsg,B,no change,0.0057221
+CollegeMsg,B,accepted M swap,0.382673
+CollegeMsg,B,accepted O swap,0.434837
+CollegeMsg,B,accepted triangle,5e-07
+CollegeMsg,B,rejected self-loop,0.0024323
+CollegeMsg,B,rejected duplicate,0.09949
+CollegeMsg,B,rejected merge rule,0.0743208
+CollegeMsg,B,rejected not a triangle,0.0005222

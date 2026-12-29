@@ -1,0 +1,9 @@
+model,network 1,network 2,correlation
+A,email-Eu-core,email-Eu-core,1
+A,email-Eu-core,CollegeMsg,0.818774
+A,CollegeMsg,email-Eu-core,0.818774
+A,CollegeMsg,CollegeMsg,1
+B,email-Eu-core,email-Eu-core,1
+B,email-Eu-core,CollegeMsg,-0.888193
+B,CollegeMsg,email-Eu-core,-0.888193
+B,CollegeMsg,CollegeMsg,1
