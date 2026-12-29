@@ -157,3 +157,8 @@ def significance_profile(z, names=CONNECTED):
     zc = np.nan_to_num(np.asarray(z)[idx])
     norm = np.sqrt(np.sum(zc ** 2))
     return zc / norm if norm > 0 else zc
+
+
+def classify(z, threshold=2):
+    """motif, anti-motif, or neither ("-")."""
+    return "motif" if z > threshold else "anti-motif" if z < -threshold else "-"

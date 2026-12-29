@@ -15,7 +15,7 @@ would create a self-loop, a duplicate, or link a pair of nodes that is already
 linked in M or in O (merge rule). Rejected moves count as steps.
 
 Memory: for small graphs (n <= 15,000) the chain remembers which pairs are linked
-with two n x n matrices; for large graphs (soc-Epinions1, twitter_combined) it uses
+with two n x n matrices; for large graphs (soc-Epinions1, ego-Twitter) it uses
 hash tables instead, whose size grows with the number of arcs, not with n^2.
 Both versions run the same algorithm and give the same graph for the same seed.
 
@@ -24,11 +24,7 @@ runs ~50-100x faster; otherwise the same code runs in plain Python. Both give
 exactly the same result for the same seed, because all random numbers are drawn
 outside the loop with numpy.
 
-Usage from the Project folder:
-    python3 -m src.null_model_b CollegeMsg --P 100 --factor 100 --seed 0
-    -> data/random/CollegeMsg/B/rg_000.npz ... rg_099.npz + summary.json
-
-Usage from Python:
+Usage (the experiments call it from experiments/random_graphs.py):
     from src.preprocessing import load_processed
     from src.null_model_b import random_graph_B, ChainB
     g = load_processed("CollegeMsg")
@@ -37,14 +33,9 @@ Usage from Python:
     chain = ChainB(g, seed=0)     # a chain that can be paused and continued
     chain.run(g.m); chain.run(g.m)
 """
-import argparse
-import json
 import os
-import time
 
 import numpy as np
-
-from .preprocessing import DATA_DIR, PROJECT_DIR, load_processed
 
 # numba is optional: without it, njit does nothing and the loop runs in Python
 try:
@@ -487,79 +478,3 @@ def check_same_constraints(g, M, O):
     assert not np.any(np.isin(O[:, 1] * n + O[:, 0], keys_O)), "a mutual pair appeared in O"
     pairs_O = np.minimum(O[:, 0], O[:, 1]) * n + np.maximum(O[:, 0], O[:, 1])
     assert not np.any(np.isin(pairs_O, keys_M)), "a pair is linked both in M and in O"
-
-
-# --------------------------------------------------------------------------
-# Command line: generate P random graphs and save them
-# --------------------------------------------------------------------------
-def main():
-    parser = argparse.ArgumentParser(description="Generate random graphs of null model B.")
-    parser.add_argument("name", help="processed dataset, e.g. CollegeMsg")
-    parser.add_argument("--P", type=int, default=100, help="number of random graphs")
-    parser.add_argument("--factor", type=float, default=100,
-                        help="steps per random graph = factor * number of arcs")
-    parser.add_argument("--seed", type=int, default=0, help="base seed")
-    parser.add_argument("--no-numba", action="store_true", help="force plain Python")
-    parser.add_argument("--storage", default="auto", choices=["auto", "dense", "hash"],
-                        help="n x n matrices or hash tables (auto: hash for large graphs)")
-    args = parser.parse_args()
-
-    g = load_processed(args.name)
-    n_steps = int(args.factor * g.m)
-    out_dir = DATA_DIR / "random" / args.name / "B"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    use_numba = HAVE_NUMBA and not args.no_numba
-    print(f"{args.name}: {args.P} random graphs, {n_steps:,} steps each, "
-          f"{'numba' if use_numba else 'plain Python (pip install numba to go faster)'}, "
-          f"storage={args.storage}")
-
-    # one independent seed per random graph: graph i can be regenerated alone
-    seeds = np.random.SeedSequence(args.seed).spawn(args.P)
-    totals = {}
-    t0 = time.time()
-    for idx, s in enumerate(seeds):
-        M, O, stats = random_graph_B(g, n_steps, s, use_numba=use_numba,
-                                     storage=args.storage)
-        check_same_constraints(g, M, O)
-        np.savez_compressed(
-            out_dir / f"rg_{idx:03d}.npz",
-            n=g.n,
-            M=M,
-            O=O,
-            model="B",
-            seed=args.seed,
-            P=args.P,
-            factor=args.factor,
-        )
-        for k in COUNTER_NAMES:
-            totals[k] = totals.get(k, 0) + stats[k]
-        print(f"  graph {idx + 1}/{args.P} done ({time.time() - t0:.0f} s)", end="\r")
-    print()
-
-    total_steps = n_steps * args.P
-    summary = {
-        "dataset": args.name, "model": "B", "P": args.P, "steps_per_graph": n_steps,
-        "factor": args.factor, "base_seed": args.seed, "seed": args.seed,
-        "p_M": stats["p_M"],
-        "storage": stats["storage"],
-        "numba": use_numba, "seconds": round(time.time() - t0, 1),
-        "seconds_per_random_graph": (time.time() - t0) / max(args.P, 1),
-        "fraction_of_steps": {k: v / total_steps for k, v in totals.items()},
-    }
-    summary["accepted_fraction"] = sum(
-        value for key, value in summary["fraction_of_steps"].items()
-        if key.startswith("accepted")
-    )
-    summary["rejected_fraction_per_reason"] = {
-        key: value for key, value in summary["fraction_of_steps"].items()
-        if key.startswith("rejected")
-    }
-    with open(out_dir / "summary.json", "w") as f:
-        json.dump(summary, f, indent=2)
-    print(f"saved in {out_dir.relative_to(PROJECT_DIR)}")
-    for k, v in summary["fraction_of_steps"].items():
-        print(f"  {k:24s} {v:.3f}")
-
-
-if __name__ == "__main__":
-    main()

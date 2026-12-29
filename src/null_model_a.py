@@ -28,11 +28,7 @@ the same code runs in plain Python. Both give exactly the same graph for the
 same seed, because all random numbers are drawn outside the loop with numpy
 (same scheme as null_model_b.py).
 
-Usage from the Project folder:
-    python3 -m src.null_model_a CollegeMsg --P 100 --factor 100 --seed 0
-    -> data/random/CollegeMsg/A/rg_000.npz ... rg_099.npz + summary.json
-
-Usage from Python:
+Usage (the experiments call it from experiments/random_graphs.py):
     from src.preprocessing import load_processed
     from src.null_model_a import random_graph_A, check_same_constraints_A, ChainA
     g = load_processed("CollegeMsg")
@@ -42,14 +38,12 @@ Usage from Python:
     chain = ChainA(g, seed=0)     # a chain that can be paused and continued
     chain.run(g.m); chain.run(g.m)
 """
-import argparse
-import json
 import os
 import time
 
 import numpy as np
 
-from .preprocessing import load_processed, split_mutual_oneway, DATA_DIR, PROJECT_DIR
+from .preprocessing import split_mutual_oneway
 
 # numba is optional: without it, njit does nothing and the loop runs in Python
 try:
@@ -290,76 +284,3 @@ def check_same_constraints_A(g, M, O):
         "out-degrees changed"
     assert same(np.bincount(arcs[:, 1], minlength=n), np.bincount(g.arcs[:, 1], minlength=n)), \
         "in-degrees changed"
-
-
-# --------------------------------------------------------------------------
-# Command line: generate P random graphs and save them (same format as model B)
-# --------------------------------------------------------------------------
-def main():
-    parser = argparse.ArgumentParser(description="Generate random graphs of null model A.")
-    parser.add_argument("name", help="processed dataset, e.g. CollegeMsg")
-    parser.add_argument("--P", type=int, default=100, help="number of random graphs")
-    parser.add_argument("--factor", type=float, default=100,
-                        help="steps per random graph = factor * number of arcs")
-    parser.add_argument("--seed", type=int, default=0, help="base seed")
-    parser.add_argument("--no-numba", action="store_true", help="force plain Python")
-    args = parser.parse_args()
-
-    g = load_processed(args.name)
-    n_steps = int(args.factor * g.m)
-    out_dir = DATA_DIR / "random" / args.name / "A"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    use_numba = HAVE_NUMBA and not args.no_numba
-    print(f"{args.name}: {args.P} random graphs, {n_steps:,} steps each, "
-          f"{'numba' if use_numba else 'plain Python (pip install numba to go faster)'}")
-
-    # one independent seed per random graph: graph i can be regenerated alone
-    seeds = np.random.SeedSequence(args.seed).spawn(args.P)
-    totals = {}
-    mutual = []
-    t0 = time.time()
-    for idx, s in enumerate(seeds):
-        M, O, stats = random_graph_A(g, n_steps, s, use_numba=use_numba)
-        check_same_constraints_A(g, M, O)
-        np.savez_compressed(
-            out_dir / f"rg_{idx:03d}.npz",
-            n=g.n,
-            M=M,
-            O=O,
-            model="A",
-            seed=args.seed,
-            P=args.P,
-            factor=args.factor,
-        )
-        for k in COUNTER_NAMES:
-            totals[k] = totals.get(k, 0) + stats[k]
-        mutual.append(len(M))
-        print(f"  graph {idx + 1}/{args.P} done ({time.time() - t0:.0f} s)", end="\r")
-    print()
-
-    total_steps = n_steps * args.P
-    fractions = {k: v / total_steps for k, v in totals.items()}
-    summary = {
-        "dataset": args.name, "model": "A", "P": args.P, "steps_per_graph": n_steps,
-        "factor": args.factor, "base_seed": args.seed, "seed": args.seed, "storage": "hash",
-        "numba": use_numba, "seconds": round(time.time() - t0, 1),
-        "seconds_per_random_graph": (time.time() - t0) / max(args.P, 1),
-        "fraction_of_steps": fractions,
-        "acceptance_rate": fractions["accepted swap"] + fractions["accepted triangle"],
-        "accepted_fraction": fractions["accepted swap"] + fractions["accepted triangle"],
-        "rejected_fraction_per_reason": {
-            key: value for key, value in fractions.items() if key.startswith("rejected")
-        },
-        "mutual_pairs": {"real": int(len(g.M)), "random_mean": float(np.mean(mutual))},
-    }
-    with open(out_dir / "summary.json", "w") as f:
-        json.dump(summary, f, indent=2)
-    print(f"saved in {out_dir.relative_to(PROJECT_DIR)}")
-    for k, v in fractions.items():
-        print(f"  {k:24s} {v:.3f}")
-    print(f"  {'acceptance rate':24s} {summary['acceptance_rate']:.3f}")
-    print(f"  mutual pairs: real {len(g.M):,}, random mean {np.mean(mutual):,.1f}")
-
-
-if __name__ == "__main__":
-    main()
