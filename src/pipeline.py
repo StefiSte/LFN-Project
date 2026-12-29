@@ -33,18 +33,11 @@ import time
 
 import numpy as np
 
-try:
-    from .preprocessing import (DATA_DIR, PROCESSED_DIR, PROJECT_DIR, build_graph,
-                                load_processed, save_processed)
-    from .triads import (CONNECTED, TRIAD_NAMES, census_of_split, significance_profile,
-                         triad_census, z_scores)
-    from .zscore_stability import classify
-except ImportError:
-    from preprocessing import (DATA_DIR, PROCESSED_DIR, PROJECT_DIR, build_graph,
-                               load_processed, save_processed)
-    from triads import (CONNECTED, TRIAD_NAMES, census_of_split, significance_profile,
-                        triad_census, z_scores)
-    from zscore_stability import classify
+from .preprocessing import (DATA_DIR, PROCESSED_DIR, PROJECT_DIR, build_graph,
+                            load_processed, save_processed)
+from .triads import (CONNECTED, TRIAD_NAMES, census_of_split, significance_profile,
+                     triad_census, z_scores)
+from .zscore_stability import classify
 
 MODELS = ("A", "B")
 MARK = {"motif": "+", "anti-motif": "-"}

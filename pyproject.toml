@@ -1,5 +1,4 @@
 [tool.pytest.ini_options]
 pythonpath = ["."]
-markers = [
-    "slow: statistical tests with many independent chains",
-]
+testpaths = ["Tests"]
+markers = ["slow: takes minutes, runs only with --runslow"]

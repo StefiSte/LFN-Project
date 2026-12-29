@@ -27,16 +27,10 @@ import time
 
 import numpy as np
 
-try:
-    from .preprocessing import load_processed, PROJECT_DIR
-    from .null_model_b import random_graph_B, HAVE_NUMBA
-    from .null_model_a import random_graph_A
-    from .triads import TRIAD_NAMES, CONNECTED, census_of_split, triad_census, z_scores
-except ImportError:
-    from preprocessing import load_processed, PROJECT_DIR
-    from null_model_b import random_graph_B, HAVE_NUMBA
-    from null_model_a import random_graph_A
-    from triads import TRIAD_NAMES, CONNECTED, census_of_split, triad_census, z_scores
+from .preprocessing import load_processed, PROJECT_DIR
+from .null_model_b import random_graph_B, HAVE_NUMBA
+from .null_model_a import random_graph_A
+from .triads import TRIAD_NAMES, CONNECTED, census_of_split, triad_census, z_scores
 
 DEFAULT_FACTORS = [10, 50, 100, 300, 1000]
 Z_THRESHOLD = 2.0

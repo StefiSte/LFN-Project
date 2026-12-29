@@ -44,10 +44,7 @@ import time
 
 import numpy as np
 
-try:                                    # works both with "python3 -m src.null_model_b"
-    from .preprocessing import DATA_DIR, PROJECT_DIR, load_processed
-except ImportError:                     # ... and with "python3 null_model_b.py" from src/
-    from preprocessing import DATA_DIR, PROJECT_DIR, load_processed
+from .preprocessing import DATA_DIR, PROJECT_DIR, load_processed
 
 # numba is optional: without it, njit does nothing and the loop runs in Python
 try:

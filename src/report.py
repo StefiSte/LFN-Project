@@ -10,10 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-try:
-    from .triads import CONNECTED, TRIAD_NAMES
-except ImportError:
-    from triads import CONNECTED, TRIAD_NAMES
+from .triads import CONNECTED, TRIAD_NAMES
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 RELATIONS = {

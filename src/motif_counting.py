@@ -39,12 +39,8 @@ from functools import lru_cache
 
 import numpy as np
 
-try:                                    # works both with "python3 -m src.motif_counting"
-    from .preprocessing import load_processed, PROJECT_DIR
-    from .triads import TRIAD_NAMES, triad_census
-except ImportError:                     # ... and with "python3 motif_counting.py" from src/
-    from preprocessing import load_processed, PROJECT_DIR
-    from triads import TRIAD_NAMES, triad_census
+from .preprocessing import load_processed, PROJECT_DIR
+from .triads import TRIAD_NAMES, triad_census
 
 MOTIF_SIZE = 3
 

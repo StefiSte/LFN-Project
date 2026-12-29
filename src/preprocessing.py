@@ -161,32 +161,28 @@ def save_processed(g):
 
 
 def load_processed(name):
-    """Load a graph saved by save_processed (run the preprocessing first)."""
-    path = PROCESSED_DIR / f"{name}.npz"
-    with np.load(path) as d:
-        metadata_keys = {"raw_lines", "self_loops_removed", "duplicates_merged"}
-        if not metadata_keys.issubset(d.files):
-            raw_path = DATA_DIR / f"{name}.gz"
-            if raw_path.exists():
-                return save_and_return(build_graph(name, raw_path))
-            raise ValueError(
-                f"{path} lacks raw-input statistics; put data/{name}.gz in place "
-                "and run preprocessing again"
-            )
-        return DirectedGraph(
-            name=name,
-            n=int(d["n"]),
-            arcs=d["arcs"],
-            M=d["M"],
-            O=d["O"],
-            node_labels=d["node_labels"],
-            raw_lines=int(d["raw_lines"]),
-            self_loops_removed=int(d["self_loops_removed"]),
-            duplicates_merged=int(d["duplicates_merged"]),
-        )
-
-
-def save_and_return(g):
+    """Load a preprocessed graph. If data/processed/<name>.npz is missing (or was
+    written by an old version, without the raw-file statistics), it is created
+    from data/<name>.gz first."""
+    path, raw_path = PROCESSED_DIR / f"{name}.npz", DATA_DIR / f"{name}.gz"
+    if path.exists():
+        with np.load(path) as d:
+            if "raw_lines" in d.files:
+                return DirectedGraph(
+                    name=name,
+                    n=int(d["n"]),
+                    arcs=d["arcs"],
+                    M=d["M"],
+                    O=d["O"],
+                    node_labels=d["node_labels"],
+                    raw_lines=int(d["raw_lines"]),
+                    self_loops_removed=int(d["self_loops_removed"]),
+                    duplicates_merged=int(d["duplicates_merged"]),
+                )
+    if not raw_path.exists():
+        raise FileNotFoundError(f"data/{name}.gz not found: download it with "
+                                "python3 -m src.datasets")
+    g = build_graph(name, raw_path)
     save_processed(g)
     return g
 

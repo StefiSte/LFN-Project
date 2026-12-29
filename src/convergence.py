@@ -28,16 +28,10 @@ from pathlib import Path
 
 import numpy as np
 
-try:
-    from .preprocessing import load_processed, PROJECT_DIR
-    from .null_model_b import ChainB, COUNTER_NAMES, HAVE_NUMBA
-    from .null_model_a import ChainA, COUNTER_NAMES as COUNTER_NAMES_A
-    from .triads import TRIAD_NAMES, census_of_split, triad_census
-except ImportError:
-    from preprocessing import load_processed, PROJECT_DIR
-    from null_model_b import ChainB, COUNTER_NAMES, HAVE_NUMBA
-    from null_model_a import ChainA, COUNTER_NAMES as COUNTER_NAMES_A
-    from triads import TRIAD_NAMES, census_of_split, triad_census
+from .preprocessing import load_processed, PROJECT_DIR
+from .null_model_b import ChainB, COUNTER_NAMES, HAVE_NUMBA
+from .null_model_a import ChainA, COUNTER_NAMES as COUNTER_NAMES_A
+from .triads import TRIAD_NAMES, census_of_split, triad_census
 
 MODELS = {"A": (ChainA, COUNTER_NAMES_A), "B": (ChainB, COUNTER_NAMES)}   # chain, counters
 

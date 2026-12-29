@@ -18,52 +18,38 @@ and a letter distinguishes patterns with the same digits. With nodes A, B, C:
 (names and order as in the igraph documentation). The first three are not
 connected; the other 13 are the 3-node motifs of the project.
 
-Backends:
-    "igraph"   : igraph's triad_census, fast (pip install python-igraph). Default.
+Backends (all exact, all give the same 16 numbers):
+    "fast"     : our own census (src/fast_census.py): lists only the triangles and
+                 gets the open triads from the degrees. Default, used in the experiments.
+    "igraph"   : igraph's triad_census (pip install python-igraph), the reference
+                 used to check "fast" in the tests.
     "networkx" : networkx's triadic_census, slow; an independent implementation,
-                 used to cross-check igraph.
+                 used to check igraph.
     "brute"    : looks at every group of 3 nodes; only for tiny graphs (tests).
 """
 from itertools import combinations, permutations
 
 import numpy as np
 
+from .preprocessing import split_mutual_oneway
+
 TRIAD_NAMES = ["003", "012", "102", "021D", "021U", "021C", "111D", "111U",
                "030T", "030C", "201", "120D", "120U", "120C", "210", "300"]
 CONNECTED = TRIAD_NAMES[3:]              # the 13 connected patterns (motifs)
-CONNECTED_TRIADS = CONNECTED             # same list, name used on branch Eddi-AlgA
-
-# One-line description of each pattern (Eduardo's labels, branch Eddi-AlgA src/triads.py)
-TRIAD_DESCRIPTIONS = {
-    "003": "Three isolated nodes",
-    "012": "One directed edge and an isolated node",
-    "102": "One mutual pair and an isolated node",
-    "021D": "Two edges from one node to the other two",
-    "021U": "Two edges from two nodes to the same node",
-    "021C": "Directed path of two edges",
-    "111D": "Mutual pair with an edge into the pair from the third node",
-    "111U": "Mutual pair with an edge from the pair to the third node",
-    "030T": "Transitive tournament: A->B, B->C, A->C",
-    "030C": "Directed 3-cycle: A->B->C->A",
-    "201": "Two mutual pairs sharing a node",
-    "120D": "Mutual pair with two edges from the third node into the pair",
-    "120U": "Mutual pair with two edges from the pair to the third node",
-    "120C": "Mutual pair and two edges forming a directed cycle",
-    "210": "Two mutual pairs and one additional directed edge",
-    "300": "Three mutual pairs",
-}
 
 
 # --------------------------------------------------------------------------
 # Triad census
 # --------------------------------------------------------------------------
-def triad_census(n, arcs, backend="igraph"):
+def triad_census(n, arcs, backend="fast"):
     """Counts of the 16 triad patterns, as an array in the order of TRIAD_NAMES.
 
     n    : number of nodes (nodes are 0..n-1; isolated nodes count too)
     arcs : array (m, 2) of arcs u -> v, without self-loops or duplicates
     """
-    arcs = np.asarray(arcs)
+    arcs = np.asarray(arcs, dtype=np.int64).reshape(-1, 2)
+    if backend == "fast":
+        return census_of_split(n, *split_mutual_oneway(arcs, n), backend)
     if backend == "igraph":
         import igraph as ig
         G = ig.Graph(n=n, edges=[tuple(e) for e in arcs.tolist()], directed=True)
@@ -81,8 +67,11 @@ def triad_census(n, arcs, backend="igraph"):
     raise ValueError(f"unknown backend {backend!r}")
 
 
-def census_of_split(n, M, O, backend="igraph"):
+def census_of_split(n, M, O, backend="fast"):
     """Triad census of a graph given as mutual pairs M and one-way arcs O."""
+    if backend == "fast":
+        from .fast_census import fast_census     # here, because fast_census imports this file
+        return fast_census(n, M, O)
     arcs = np.vstack([M, M[:, ::-1], O])
     return triad_census(n, arcs, backend)
 
