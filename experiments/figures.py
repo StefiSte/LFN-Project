@@ -138,11 +138,11 @@ def profiles_figure(model="B"):
 
 
 # --------------------------------------------------------------------------
-# Tables (only the rows: the header is in final.tex)
+# Tables (the rows and the last line; the header is in sections/results.tex)
 # --------------------------------------------------------------------------
 def write_table(name, lines):
     (OUT_DIR / name).write_text("% written by experiments/figures.py: do not edit\n"
-                                + "\n".join(lines) + "\n")
+                                + "\n".join([*lines, r"\bottomrule"]) + "\n")
     print(f"  {name}")
 
 

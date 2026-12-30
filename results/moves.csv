@@ -23,3 +23,39 @@ CollegeMsg,B,rejected self-loop,0.0024323
 CollegeMsg,B,rejected duplicate,0.09949
 CollegeMsg,B,rejected merge rule,0.0743208
 CollegeMsg,B,rejected not a triangle,0.0005222
+wiki-Vote,A,accepted swap,0.805985
+wiki-Vote,A,accepted triangle,1e-05
+wiki-Vote,A,rejected self-loop,0.0008318
+wiki-Vote,A,rejected duplicate,0.193175
+wiki-Vote,B,no change,0.0022124
+wiki-Vote,B,accepted M swap,0.0176806
+wiki-Vote,B,accepted O swap,0.767433
+wiki-Vote,B,accepted triangle,0
+wiki-Vote,B,rejected self-loop,0.0004979
+wiki-Vote,B,rejected duplicate,0.175562
+wiki-Vote,B,rejected merge rule,0.0362839
+wiki-Vote,B,rejected not a triangle,0.0003273
+soc-Epinions1,A,accepted swap,0.939757
+soc-Epinions1,A,accepted triangle,0
+soc-Epinions1,A,rejected self-loop,0.0003056
+soc-Epinions1,A,rejected duplicate,0.0599357
+soc-Epinions1,B,no change,0.000778
+soc-Epinions1,B,accepted M swap,0.240014
+soc-Epinions1,B,accepted O swap,0.683696
+soc-Epinions1,B,accepted triangle,0
+soc-Epinions1,B,rejected self-loop,0.0001913
+soc-Epinions1,B,rejected duplicate,0.0573986
+soc-Epinions1,B,rejected merge rule,0.0178555
+soc-Epinions1,B,rejected not a triangle,6.41e-05
+ego-Twitter,A,accepted swap,0.983971
+ego-Twitter,A,accepted triangle,0
+ego-Twitter,A,rejected self-loop,8.71e-05
+ego-Twitter,A,rejected duplicate,0.0159441
+ego-Twitter,B,no change,0.00023
+ego-Twitter,B,accepted M swap,0.313261
+ego-Twitter,B,accepted O swap,0.664621
+ego-Twitter,B,accepted triangle,0
+ego-Twitter,B,rejected self-loop,6e-05
+ego-Twitter,B,rejected duplicate,0.0170399
+ego-Twitter,B,rejected merge rule,0.0047704
+ego-Twitter,B,rejected not a triangle,2e-05

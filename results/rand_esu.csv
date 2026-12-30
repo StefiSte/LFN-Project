@@ -7,3 +7,15 @@ CollegeMsg,A,cut 0 0 0.9,13,
 CollegeMsg,A,cut 0 0.9 0,13,
 CollegeMsg,B,cut 0 0 0.9,5,021D 021U 111D 111U 030C 201 120D 300
 CollegeMsg,B,cut 0 0.9 0,3,021D 021U 021C 111D 111U 030T 030C 201 120D 300
+wiki-Vote,A,cut 0 0 0.9,13,
+wiki-Vote,A,cut 0 0.9 0,13,
+wiki-Vote,B,cut 0 0 0.9,13,
+wiki-Vote,B,cut 0 0.9 0,10,021D 021C 111U
+soc-Epinions1,A,cut 0 0 0.9,13,
+soc-Epinions1,A,cut 0 0.9 0,13,
+soc-Epinions1,B,cut 0 0 0.9,13,
+soc-Epinions1,B,cut 0 0.9 0,12,021U
+ego-Twitter,A,cut 0 0 0.9,13,
+ego-Twitter,A,cut 0 0.9 0,13,
+ego-Twitter,B,cut 0 0 0.9,13,
+ego-Twitter,B,cut 0 0.9 0,13,

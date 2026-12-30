@@ -6,84 +6,60 @@
 % then the explanation.
 
 \subsection{How many steps are needed?}\label{sec:conv}
-\todo{3--4 lines. On CollegeMsg, model B: counts stop drifting after about $5|E|$ steps, and the $z$-scores do not change from $10|E|$ to $1000|E|$. Repeat at least on soc-Epinions1. Report the fraction of rejected moves (merge rule: 7.4\% on CollegeMsg).}
+\todo{3--4 lines on Figure~\ref{fig:conv}. In all 10 cases the distance is below 2 after $2|E|$ steps, and stays around 1: we use $100|E|$, 50 times more. Rejected moves: between 2\% (ego-Twitter) and 30\% (email-Eu-core, B). The merge rule rejects 12\% of the moves on email-Eu-core, 7\% on CollegeMsg, 4\% on wiki-Vote and less than 2\% on the two large networks.}
 
 \begin{figure}[h]
 \centering
-\plot{0.95\textwidth}{2.6cm}{Convergence: triad count vs.\ steps$/|E|$, for 2--3 representative triads (e.g.\ 030T, 201, 300), models A and B}
-\caption{\todo{Convergence of the triad counts.}}
+\includegraphics[width=0.95\textwidth]{generated/convergence}
+\caption{Distance of 5 chains from a random graph: $|\bar N_i - \mu_i|/\sigma_i$, where $\bar N_i$ is the mean count of the 5 chains, for the triad where it is largest. Step 0 is the real network; the dashed line is 2.}
 \label{fig:conv}
 \end{figure}
 
 \subsection{RQ1: social theories}
-% z-scores already filled in: P = 100, 100|E| steps, from Backup/results (Dec 10).
-% They are preliminary: replace them all with the final run.
 \begin{table}[t]
 \centering\small
-\setlength{\tabcolsep}{3.2pt}
-\begin{tabular}{@{}l *{10}{>{\raggedleft\arraybackslash}p{1.02cm}}@{}}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}l *{10}{>{\raggedleft\arraybackslash}p{1.07cm}}@{}}
 \toprule
  & \multicolumn{2}{c}{\textbf{email-Eu-core}} & \multicolumn{2}{c}{\textbf{CollegeMsg}} & \multicolumn{2}{c}{\textbf{wiki-Vote}} & \multicolumn{2}{c}{\textbf{soc-Epinions1}} & \multicolumn{2}{c}{\textbf{ego-Twitter}} \\
 \textbf{Triad} & A & B & A & B & A & B & A & B & A & B \\
 \midrule
-021D & \na & $-33.1$  & $-89.1$ & $5.3$   & \na & \na & \na & \na & \na & \na \\
-021U & \na & $-47.6$  & $-98.1$ & $10.0$  & \na & \na & \na & \na & \na & \na \\
-021C & \na & $-28.9$  & $-96.4$ & $8.7$   & \na & \na & \na & \na & \na & \na \\
-111D & \na & $-68.5$  & $39.6$  & $9.4$   & \na & \na & \na & \na & \na & \na \\
-111U & \na & $-78.1$  & $54.3$  & $11.1$  & \na & \na & \na & \na & \na & \na \\
-201  & \na & $-100.7$ & $474.9$ & $6.6$   & \na & \na & \na & \na & \na & \na \\
-\midrule
-030T & \na & $22.2$   & $-48.2$ & $-6.4$  & \na & \na & \na & \na & \na & \na \\
-030C & \na & $5.0$    & $-46.1$ & $-3.2$  & \na & \na & \na & \na & \na & \na \\
-120D & \na & $32.1$   & $0.2$   & $-2.5$  & \na & \na & \na & \na & \na & \na \\
-120U & \na & $48.0$   & $-13.5$ & $-6.9$  & \na & \na & \na & \na & \na & \na \\
-120C & \na & $25.1$   & $-23.3$ & $-8.1$  & \na & \na & \na & \na & \na & \na \\
-210  & \na & $70.3$   & $25.9$  & $-11.6$ & \na & \na & \na & \na & \na & \na \\
-300  & \na & $87.6$   & $151.6$ & $-2.5$  & \na & \na & \na & \na & \na & \na \\
-\midrule
-$|M|$ & \na & fixed & \na & fixed & \na & fixed & \na & fixed & \na & fixed \\
-\bottomrule
+\input{generated/zscores}
 \end{tabular}
-\caption{$z$-scores of the open triads (top), of the closed triads (middle) and of the number of mutual pairs (bottom). \todo{Preliminary values: $P=100$, $100|E|$ steps.}}
+\caption{$z$-scores of the open triads (top), of the closed triads (middle) and of the number of mutual pairs (bottom). Model B keeps $|M|$ fixed.}
 \label{tab:z}
 \end{table}
 
 \paragraph{Reciprocity.}
-\todo{$|M|$ real vs.\ model A: e.g.\ 6{,}458 vs.\ about 621 on CollegeMsg. Does it also hold on wiki-Vote, where $r$ is only 0.06?}
+\todo{Supported in all five networks. Real $|M|$ vs.\ mean of model A: 8{,}865 vs.\ 1{,}617 (email-Eu-core), 6{,}458 vs.\ 618 (CollegeMsg), 2{,}927 vs.\ 918 (wiki-Vote), 103{,}097 vs.\ 2{,}897 (soc-Epinions1), 425{,}839 vs.\ 2{,}782 (ego-Twitter). Even wiki-Vote, with $r=0.06$, has 3 times more mutual pairs than expected.}
 \paragraph{Triadic closure.}
-\todo{Under B, email-Eu-core fits the prediction perfectly (all closed triads are motifs, all open ones anti-motifs), while CollegeMsg does the exact opposite. Check that this holds in the final run, then explain it.}
+\todo{Under B it is fully supported in email-Eu-core, soc-Epinions1 and ego-Twitter (all 13 triads as predicted), and in wiki-Vote with one exception (030C). CollegeMsg does the exact opposite: all 13 triads go against the prediction. The size of the effect also differs: closed triads are up to 83 times more common than in the random graphs on ego-Twitter (300), while on CollegeMsg open triads are only 1--4\% more common.}
 \paragraph{Hierarchy.}
-\todo{030T vs.\ 030C. On email-Eu-core both are motifs, on CollegeMsg both are anti-motifs: the prediction is only half satisfied in both cases.}
+\todo{Under both models only wiki-Vote satisfies the prediction (030T motif, 030C anti-motif), the network where links are votes for a position of status. Under B, 030C is a motif in the other three networks with closure. Weaker sign, found after seeing the data: in all five networks 030T is favoured more than 030C (real/random under B: 1.57 vs.\ 1.36, 0.77 vs.\ 0.63, 1.65 vs.\ 0.77, 2.09 vs.\ 1.43, 14.1 vs.\ 4.8).}
 \paragraph{Reciprocity or groups of three?}
-\todo{Which triads change class between A and B? On CollegeMsg, 210 and 300 are motifs under A and anti-motifs under B, so their excess under A comes from reciprocity alone.}
+\todo{Not explained by reciprocity alone. 111D, 111U and 201 are motifs under A in all the networks, but anti-motifs under B in the four networks with closure: their excess comes from reciprocity. The opposite for 030T and 030C in email-Eu-core and soc-Epinions1: anti-motifs under A, motifs under B. With model A only we would have rejected triadic closure.}
 
 \subsection{RQ2: kind of relationship}
-\todo{First sentence: do networks with the same relationship look alike? We expected the two communication networks to be the most similar, but under B their profiles are strongly \emph{anti}-correlated (preliminary: $-0.86$). Possible explanation: colleagues who work in groups vs.\ private one-to-one messages. Then wiki-Vote vs.\ soc-Epinions1, where we expected a shared hierarchy pattern.}
+\todo{The answer is no. The only pair with the same relationship (communication) has opposite profiles: correlation $-0.89$. Instead email-Eu-core, soc-Epinions1 and ego-Twitter, three different relationships, have almost the same profile (0.99). wiki-Vote is similar but further away (0.80--0.83), and closer to soc-Epinions1 than to the others only by a little. Our expectation in the proposal was wrong: say it. Then a possible explanation for CollegeMsg, clearly marked as a hypothesis.}
 
 \begin{figure}[h]
 \centering
-\plot{0.60\textwidth}{3.6cm}{Significance profiles under B:\\13 triads on the $x$ axis, one line per network}\hfill
-\plot{0.34\textwidth}{3.6cm}{Heatmap of the $5 \times 5$\\correlations under B}
-\caption{\todo{Significance profiles of the five networks and their correlations.}}
+\includegraphics[width=0.97\textwidth]{generated/profiles}
+\caption{Model B. Left: significance profiles of the five networks. Right: correlation between the profiles.}
 \label{fig:sp}
 \end{figure}
 
 \subsection{RQ3: exact vs.\ approximate counting}
-\todo{4--5 lines on Table~\ref{tab:rq3}. For the same $q$, compare cutting at the first, second or last level: the later the cut, the smaller the error, but the speedup changes too. Rare triads such as 030C have the largest errors. Then the question that matters: are the motifs of RQ1 the same, if both the real and the random graphs are counted with RAND-ESU?}
+\todo{4--5 lines on Table~\ref{tab:rq3}. (i) With $q=0.1$, cutting later is more accurate but slower: last level 2--4 times faster than ESU, middle level 9--10 times, and the first level is no faster than the middle one, with errors 4--12 times larger. (ii) On the larger networks both settings find the same motifs (12--13 of 13 on soc-Epinions1 and ego-Twitter). On CollegeMsg they find only 5 and 3: the real and random counts differ by 1--4\%, about as much as the error of RAND-ESU. (iii) Our census is exact and faster than every setting: for 3-node patterns approximation is not needed.}
 
 \begin{table}[h]
 \centering\small
-\begin{tabular}{@{}lcrrrrr@{}}
+\begin{tabular}{@{}llrrrrr@{}}
 \toprule
-\textbf{Network} & $(c_1,c_2,c_3)$ & $q$ & \textbf{ESU (s)} & \textbf{Speedup} & \textbf{Mean / max rel.\ error} & \textbf{Same classes} \\
+\textbf{Network} & \textbf{Method} & $q$ & \textbf{Time (s)} & \textbf{Speedup} & \textbf{Mean / max error} & \textbf{Same classes} \\
 \midrule
-wiki-Vote     & $(0,0,0.9)$ & 0.1 & \na & \na & \na & \na\,/\,13 \\
-wiki-Vote     & $(0,0.9,0)$ & 0.1 & \na & \na & \na & \na\,/\,13 \\
-wiki-Vote     & $(0.9,0,0)$ & 0.1 & \na & \na & \na & \na\,/\,13 \\
-soc-Epinions1 & \na & \na & \na & \na & \na & \na\,/\,13 \\
-ego-Twitter   & \na & \na & \na & \na & \na & \na\,/\,13 \\
-\bottomrule
+\input{generated/counting}
 \end{tabular}
-\caption{ESU vs.\ RAND-ESU, both from igraph. \todo{Number of runs per row.} The last column counts the triads with the same class (motif, anti-motif, neither) as in Table~\ref{tab:z}, model B.}
+\caption{Exact and approximate counting. For RAND-ESU we give $(c_1,c_2,c_3)$ and the mean and maximum relative error over the 13 triads and 20 runs; the speedup is over ESU. The last column counts the triads with the same class (motif, anti-motif, neither) as with exact counts, under model B.}
 \label{tab:rq3}
 \end{table}

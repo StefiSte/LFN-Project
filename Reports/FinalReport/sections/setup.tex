@@ -5,7 +5,8 @@
 \paragraph{Data and preprocessing.}
 We use five directed networks from SNAP \cite{snap2014} (Table~\ref{tab:data}).
 We preprocess them into simple digraphs: we ignore timestamps, merge repeated arcs, remove self-loops and relabel the nodes as $0,\dots,n-1$.
-\todo{1--2 lines: CollegeMsg goes from 59{,}835 messages to 20{,}296 arcs; email-Eu-core loses 642 self-loops, and the 19 nodes left without arcs are kept in $n$.}
+For example CollegeMsg goes from 59{,}835 messages (i.e. the number of arcs initially) to 20{,}296 arcs, while email-Eu-core loses 642 self-loops, as a result 19 nodes, which are kept in $n$, are left without any edge.
+%\todo{1--2 lines: CollegeMsg goes from 59{,}835 messages to 20{,}296 arcs; email-Eu-core loses 642 self-loops, and the 19 nodes left without arcs are kept in $n$.}
 
 \begin{table}[h]
 \centering\small
@@ -29,15 +30,15 @@ A relationship is a static, unweighted arc: we lose time and the number of messa
 
 \paragraph{Implementation and machines.}
 Python, with python-igraph \cite{csardi2006igraph} for counting and Numba to compile the loops of the two chains.
-\todo{Versions (Python, igraph, Numba), machine used for each experiment. All the times of RQ3 must come from the same machine.}
+\todo{Python 3.13, igraph 1.0, Numba 0.61. All the experiments, including the times of RQ3, ran on the same laptop: MacBook Pro 2018, Intel Core i9 6-core 2.9\,GHz, 32\,GB RAM.}
 The code is available at \url{https://github.com/StefiSte/LFN-Project}.
 
 \paragraph{Parameters.}
-$P = 100$ random graphs per network and model, each from an independent chain of $k|E|$ steps with its own seed. \todo{Final $k$, the same for all networks if possible. If $P$ or $k$ is smaller on the large networks, say it here.}
+$P = 100$ random graphs per network and model, each from an independent chain of $k|E|$ steps with its own seed. \todo{$k=100$ for all the networks. About 20 hours of computation on one core, run on 5 cores in one evening.}
 
 \paragraph{Validation.}
 \begin{itemize}
-  \item \emph{Samplers}: on graphs with 6--7 nodes, where all valid graphs can be listed, both chains reach every graph with equal frequency (chi-square test). \todo{Give the number of graphs, runs and $p$-values. The B test in \texttt{Tests/uniformity\_test} still uses $p_M=1/2$, the newer one in \texttt{test\_null\_model\_b.py} uses the final code: quote that one.}
+  \item \emph{Samplers}: on graphs with 6--7 nodes, where all valid graphs can be listed, both chains reach every graph with equal frequency (chi-square test). \todo{Final code, 100 runs per valid graph with $100|E|$ steps. A: 1{,}519 valid graphs, 151{,}900 runs, $p=0.56$. B: 114 graphs, 11{,}400 runs, $p=0.99$ (6 nodes) and 1{,}224 graphs, 122{,}400 runs, $p=0.55$ (7 nodes).}
   \item \emph{Counting}: the triad census matches a brute-force count on 300 random graphs with 3--11 nodes, and NetworkX on CollegeMsg.
   \item \emph{Data structures}: in model B, matrices and hash tables return the same random graph for the same seed.
 \end{itemize}
