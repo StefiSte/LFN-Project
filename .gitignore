@@ -21,3 +21,4 @@ data/*
 *.out
 *.synctex.gz
 *.tmp
+Reports/FinalReport/final.pdf
