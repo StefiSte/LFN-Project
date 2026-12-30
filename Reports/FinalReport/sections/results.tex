@@ -31,7 +31,11 @@
 \end{table}
 
 \paragraph{Reciprocity.}
-\todo{Supported in all five networks. Real $|M|$ vs.\ mean of model A: 8{,}865 vs.\ 1{,}617 (email-Eu-core), 6{,}458 vs.\ 618 (CollegeMsg), 2{,}927 vs.\ 918 (wiki-Vote), 103{,}097 vs.\ 2{,}897 (soc-Epinions1), 425{,}839 vs.\ 2{,}782 (ego-Twitter). Even wiki-Vote, with $r=0.06$, has 3 times more mutual pairs than expected.}
+Reciprocity is supported on all five networks, but not with the same strength.
+On four networks $41-71\%$ of the arcs are returned, and the mutual pairs are from $5.5$ times (email-Eu-core, 8{,}865 vs. 1{,}617) to 153 times (ego-Twitter, 425{,}839 vs. 2{,}782) the mean of model A.
+On wiki-Vote only $6\%$ of the arcs are returned: people vote for a candidate administrator, and voters are often not candidates themselves, so their vote cannot be returned. To see whether even such a low value is above chance we use the z-score, which measures how many standard deviations the real network is from the mean of the random graphs.
+On wiki-Vote these have 918 mutual pairs on average, with a standard deviation of 28; the real network has 2{,}927, that is $z = 70.8$, far above the threshold of 2. 
+This is the lowest value of the five networks (Table~\ref{tab:z}): reciprocity is therefore stronger than chance everywhere, even where it is rare.
 \paragraph{Triadic closure.}
 \todo{Under B it is fully supported in email-Eu-core, soc-Epinions1 and ego-Twitter (all 13 triads as predicted), and in wiki-Vote with one exception (030C). CollegeMsg does the exact opposite: all 13 triads go against the prediction. The size of the effect also differs: closed triads are up to 83 times more common than in the random graphs on ego-Twitter (300), while on CollegeMsg open triads are only 1--4\% more common.}
 \paragraph{Hierarchy.}
