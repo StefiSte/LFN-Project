@@ -34,7 +34,10 @@ Python, with python-igraph \cite{csardi2006igraph} for counting and Numba to com
 The code is available at \url{https://github.com/StefiSte/LFN-Project}.
 
 \paragraph{Parameters.}
-$P = 100$ random graphs per network and model, each from an independent chain of $k|E|$ steps with its own seed. \todo{$k=100$ for all the networks. About 20 hours of computation on one core, run on 5 cores in one evening.}
+$P = 100$ random graphs per network and model, each from an independent chain of $k|E|$ steps with its own seed.
+We used $k = 100$ which according to our convergence anlaysis (section 5.1) is enough to reach random graphs both for model A and model B.
+The main cost was generating the random graphs
+%\todo{$k=100$ for all the networks. About 20 hours of computation on one core, run on 5 cores in one evening.}
 
 \paragraph{Validation.}
 \begin{itemize}
