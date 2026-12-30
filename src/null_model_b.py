@@ -405,12 +405,15 @@ class ChainB:
             self.posO = np.full((n, n), -1, dtype=np.int32)
             self.posO[self.O[:, 0], self.O[:, 1]] = np.arange(len(self.O), dtype=np.int32)
             run = _run_steps if use_numba else _run_steps_py
-            self._run = lambda *rnd: run(self.M, self.O, self.mutual, self.posO, *rnd)
+            tables = (self.M, self.O, self.mutual, self.posO)
         else:
             build = _build_tables_nb if use_numba else _build_tables_py
             self.mutual, self.posO = build(self.M, self.O, n)
             run = _run_steps_hash if use_numba else _run_steps_hash_py
-            self._run = lambda *rnd: run(self.M, self.O, self.mutual, self.posO, n, *rnd)
+            tables = (self.M, self.O, self.mutual, self.posO, n)
+        # `tables` and not `self` inside the function: otherwise the chain would refer
+        # to itself, and Python would keep its large tables in memory after the end
+        self._run = lambda *rnd: run(*tables, *rnd)
 
         if p_M is None:
             p_M = len(self.M) / max(len(self.M) + len(self.O), 1)

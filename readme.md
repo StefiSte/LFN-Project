@@ -28,6 +28,7 @@ python3 -m experiments.convergence       # how many steps the chains need (under
 python3 -m experiments.counting          # time and error of ESU and RAND-ESU; run it alone
 python3 -m experiments.zscores           # z-scores, profiles, correlations (seconds)
 python3 -m experiments.figures           # figures and tables of the final report (seconds)
+python3 -m experiments.collegemsg        # why CollegeMsg is different (hours, for ego-Twitter)
 ```
 
 `bash run_all.sh` runs all of them in this order.
@@ -51,6 +52,7 @@ reproduced exactly.
 | `experiments/convergence.py` | follows a few chains and counts the triads after 0.5, 1, ..., 100 times \|E\| steps |
 | `experiments/counting.py` | exact and approximate counting on the real networks: time and error |
 | `experiments/zscores.py` | from the counts of the random graphs to the results of RQ1, RQ2 and RQ3 |
+| `experiments/collegemsg.py` | why CollegeMsg has the opposite profile: networks without their hubs, clustering of the original paper |
 | `experiments/figures.py` | writes the figures and tables in `Reports/FinalReport/generated/` |
 
 The tests check the triad census against brute force, igraph and NetworkX, and the null
@@ -61,8 +63,8 @@ return each of them equally often.
 
 In `results/`: `random_graphs/<network>_<model>.csv` has one row per graph (the first one is
 the real network), and `zscores.csv`, `correlations.csv`, `rand_esu.csv` and `moves.csv` are
-computed from them. `convergence/` and `counting.csv` are written by the experiments with
-the same names.
+computed from them. `convergence/`, `collegemsg/` and `counting.csv` are written by the
+experiments with the same names.
 
 ## Use of AI tools
 

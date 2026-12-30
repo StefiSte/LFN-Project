@@ -6,6 +6,7 @@
   same result : compiled and plain Python, matrices and hash tables give exactly
                 the same graph with the same seed.
 """
+import weakref
 from collections import Counter
 
 import numpy as np
@@ -145,3 +146,12 @@ def test_model_b_matrices_same_as_hash_tables(collegemsg):
 def test_model_b_uses_hash_tables_for_large_graphs():
     assert ChainB(graph(SIX_NODES), seed=0).storage == "dense"
     assert ChainB(graph([(0, 1), (1, 2), (2, 15_000)]), seed=0).storage == "hash"
+
+
+@pytest.mark.parametrize("chain", [ChainA, ChainB])
+def test_a_finished_chain_leaves_the_memory(chain):
+    """The tables of a chain can take hundreds of MB: they must not pile up."""
+    c = chain(graph(SIX_NODES), seed=0).run(10)
+    reference = weakref.ref(c)
+    del c
+    assert reference() is None

@@ -1,0 +1,5 @@
+network,graphs,clustering,std,paper
+real,1,0.0568303,0,0.0568
+same number of ties,20,0.00769849,0.000363714,0.0077
+"same degrees, swaps",20,0.0815933,0.0013979,0.0139
+"same degrees, configuration model",20,0.0747188,0.00137892,0.0139

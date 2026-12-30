@@ -10,3 +10,4 @@ python3 -m experiments.convergence
 python3 -m experiments.counting
 python3 -m experiments.zscores
 python3 -m experiments.figures
+python3 -m experiments.collegemsg
