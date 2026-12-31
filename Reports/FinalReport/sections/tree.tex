@@ -1,0 +1,47 @@
+% !TEX root = ../final.tex
+% Figure of Section 3.1: the search tree of ESU, cut at level 2 or at level 3.
+% To remove it, delete the line \input{sections/tree} in methods.tex.
+\usetikzlibrary{calc,shapes.geometric}
+% \searchtree{x of the root}{title}{level-2 nodes that are cut}{level-3 nodes that are cut}
+\newcommand{\searchtree}[4]{%
+\begin{scope}[xshift=#1cm]
+  \node[font=\footnotesize\bfseries] at (0,0.42) {#2};
+  \node[node] (r) at (0,0) {};
+  \foreach \v in {0,1} {
+    \node[node] (v\v) at ({-1.5+3*\v},-0.6) {};
+    \draw[kept] (r) -- (v\v);
+    \foreach \w in {0,1} {
+      \pgfmathtruncatemacro{\i}{2*\v+\w}
+      \def\cutw{0}\foreach \c in {#3} {\ifnum\c=\i \gdef\cutw{1}\fi}
+      \ifnum\cutw=1 \def\stylew{skipped}\else\def\stylew{kept}\fi
+      \node[node,\stylew] (w\i) at ({-2.25+1.5*\i},-1.2) {};
+      \draw[\stylew] (v\v) -- (w\i);
+      \ifnum\cutw=1 \node[cross] at ($(v\v)!0.5!(w\i)$) {$\times$};\fi
+      \foreach \t in {0,1,2} {
+        \pgfmathtruncatemacro{\j}{3*\i+\t}
+        \def\cutt{0}\foreach \c in {#4} {\ifnum\c=\j \gdef\cutt{1}\fi}
+        \def\stylet{kept}\ifnum\cutw=1 \def\stylet{skipped}\fi\ifnum\cutt=1 \def\stylet{skipped}\fi
+        \node[leaf,\stylet] (t\j) at ({-2.7+1.5*\i+0.45*\t},-1.85) {};
+        \draw[\stylet] (w\i) -- (t\j);
+        \ifnum\cutt=1 \node[cross] at ($(w\i)!0.55!(t\j)$) {$\times$};\fi
+      }
+    }
+  }
+\end{scope}}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  kept/.style={draw=blue!60!black, fill=blue!60!black},
+  skipped/.style={draw=black!25, fill=black!12},
+  node/.style={circle, kept, inner sep=1.1pt},
+  leaf/.style={regular polygon, regular polygon sides=3, inner sep=1.15pt},
+  cross/.style={text=red!80!black, font=\footnotesize\bfseries, inner sep=0pt}]
+  \searchtree{0}{Cut at level 2}{1,2}{-1}
+  \searchtree{7}{Cut at level 3}{-1}{0,2,4,7,10,11}
+  \foreach \l/\name in {1/$v$,2/$w$} \node[font=\footnotesize, anchor=east] at (-3.1,-0.6*\l) {level \l\ (\name)};
+  \node[font=\footnotesize, anchor=east] at (-3.1,-1.85) {level 3 (triad)};
+\end{tikzpicture}
+\caption{RAND-ESU with $q = 1/2$: crosses are cuts, grey parts are not reached. Both trees reach 6 triads out of 12, but a cut at level 2 skips three triads at once.}
+\label{fig:tree}
+\end{figure}

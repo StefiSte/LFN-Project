@@ -2,15 +2,16 @@
 %=====================================================================
 \section{Methods}
 %=====================================================================
-\subsection{Counting triads}
+\subsection{Counting triads}\label{sec:counting}
 \paragraph{Exact counting.}
 Two nodes are \emph{linked}, or \emph{neighbours}, if there is at least one arc between them.
-ESU \cite{wernicke2006esu}, in the implementation of igraph \cite{csardi2006igraph}, is the baseline for RQ3.
-It visits the connected triads one by one: it chooses a node $v$, a neighbour $w$ of $v$, and a third node, which is either another neighbour of $v$ or a neighbour of $w$ but not of $v$.
-Each triad is found once, because $v$ must have the smallest id and two neighbours of $v$ are taken in only one order.
+ESU \cite{wernicke2006esu}, in the implementation of igraph \cite{csardi2006igraph}, is used only in RQ3, as the exact baseline for RAND-ESU, its approximate version.
+ESU visits the connected triads one by one, by choosing a node $v$, a neighbour $w$ of $v$, and a third node, which is either another neighbour of $v$ or a neighbour of $w$ but not of $v$.
+Each triad is found only once, because $v$ must have the smallest id, and a neighbour of $v$ already used as $w$ cannot later be chosen as the third node.
 If $v$ has $d_v$ neighbours, the time is $O(\sum_v d_v^2)$.
 
-For the $z$-scores we implemented a known faster method \cite{ortmann2017census}, which lists only the triangles, in $O(|E|^{3/2})$ time \cite{latapy2008triangles}, and derives the open triads from the degrees.
+For RQ1 and RQ2 we must count the triads of each network and of all its random graphs, about 1{,}000 graphs in total.
+For this we implemented a known faster method \cite{ortmann2017census}, which lists only the triangles, in $O(|E|^{3/2})$ time \cite{latapy2008triangles}, and derives the open triads from the degrees.
 Let $m_v$, $o_v$, $i_v$ be the numbers of mutual pairs, outgoing and incoming one-way arcs of $v$.
 A node and two of its mutual pairs can be chosen in $W_{201} = \sum_v \binom{m_v}{2}$ ways; each choice is an open triad 201, unless the other two nodes are linked, which happens three times in each 300 and once in each 210.
 Hence $N_{201} = W_{201} - 3N_{300} - N_{210}$, and similarly for the other five open triads.
@@ -18,22 +19,28 @@ Hence $N_{201} = W_{201} - 3N_{300} - N_{210}$, and similarly for the other five
 \paragraph{Approximate counting.}
 The choices of ESU form a search tree with three levels.
 RAND-ESU \cite{wernicke2006esu} cuts each branch at level $d$ with probability $c_d$, so it reaches every triad with probability $q = \prod_{d=1}^{3}(1-c_d)$.
-If it reaches $\hat N_i$ triads of class $i$ (the number that igraph returns), then $\hat N_i / q$ is an unbiased estimate of $N_i$.
-For the same $q$, cutting at level 1 or 2 is faster than cutting at level 3, but it increases the variance of the estimate, because entire subtrees are skipped.
+If RAND-ESU reaches $\hat N_i$ triads of class $i$ ($\hat N_i$ is the number that igraph returns), then $\hat N_i / q$ is an unbiased estimate of $N_i$.
+For the same $q$, cutting at level 1 or 2 is faster than cutting at level 3, because the skipped subtrees are never explored, but it increases the variance of the estimate.
+The intuition is that at level 3 each triad is cut independently of the others, while at level 1 or 2 a single cut removes a whole subtree, so its triads are kept or skipped together (Figure~\ref{fig:tree}).
+\input{sections/tree}
 
 \subsection{Null models}\label{sec:null}
-Each null model is the uniform distribution over the simple digraphs on $V$ that satisfy some constraints:
+Counting triads alone in a graph $G$ does not tell us whether a triad is special or not: a high count may simply come from the number of arcs or from a few nodes with a very high degree.
+We therefore compare $G$ with random graphs that share some of its basic properties, so that these cannot explain the differences we find.
+We use two \emph{null models}, which differ in the properties they preserve:
 \begin{itemize}
-  \item \textbf{Model A} fixes the in- and out-degree of every node.
-  \item \textbf{Model B} also fixes the number of mutual pairs of every node \cite{milo2002motifs}, and thus $m_v$, $o_v$, $i_v$ and the reciprocity.
+  \item \textbf{Model A} preserves the in-degree and the out-degree of every node.
+  \item \textbf{Model B} preserves the in-degree, the out-degree and the number of mutual pairs of every node \cite{milo2002motifs}, and thus $m_v$, $o_v$, $i_v$ and the reciprocity.
 \end{itemize}
 A deviation that is significant only under A can be explained by reciprocity, whereas one that is significant under B cannot be explained by degrees and reciprocity alone \cite{faust2007verylocal}.
+Given a null model, we call \emph{valid} the simple digraphs on $V$ that preserve its properties of $G$, and we would like to choose a random graph uniformly among all of them.
 
 \paragraph{Sampling.}
-Each random graph is the result of a Markov chain that starts from $G$ and makes $k|E|$ steps (Algorithm~\ref{alg:step}).
-The basic move is the \emph{swap}: two arcs exchange their targets, which preserves the degrees.
-Model A uses the chain of Berger and M\"uller-Hannemann \cite{berger2009uniform}, which also reverses directed triangles, because swaps alone cannot always do it.
-Model B applies undirected swaps to $M$, with probability $p_M = |M|/(|M|+|O|)$, or the moves of A to $O$, and never links two nodes that are already linked (\emph{merge rule}), so that no mutual pair is created.
+The valid graphs are far too many to list, so we sample them with a Markov chain: we start from $G$ and make $k|E|$ steps, each of which tries a small random change that preserves the properties (Algorithm~\ref{alg:step}).
+The basic change is the \emph{swap}: two arcs $a \to b$ and $c \to d$ exchange their targets and become $a \to d$ and $c \to b$, so every node keeps its degrees.
+Model A uses the chain of Berger and M\"uller-Hannemann \cite{berger2009uniform}, which also reverses directed triangles, because some graphs cannot be reached with swaps alone.
+At each step model B changes either $M$, with an undirected swap (with probability $p_M = |M|/(|M|+|O|)$), or $O$, with a move of model A.
+In both cases it never links two nodes that are already linked (\emph{merge rule}), so that one-way arcs never become mutual pairs.
 
 \begin{algorithm}[h]
 \caption{One step of the chains. If a condition fails, the graph stays the same but the step counts.}
@@ -63,9 +70,10 @@ Model B applies undirected swaps to $M$, with probability $p_M = |M|/(|M|+|O|)$,
 
 \paragraph{Stationary distribution.}
 In both chains every move has the same probability as its inverse, and a rejected move counts as a step \cite{fosdick2018configuring}.
-The stationary distribution is therefore uniform over the graphs that are reachable from $G$.
+The stationary distribution, to which the chain converges after many steps, is therefore uniform over the graphs that are reachable from $G$.
 For model A, these are all the valid graphs \cite{berger2009uniform}.
-For model B, this does not hold in general: $1 \to 2 \to 3 \to 4$ and $1 \to 3 \to 2 \to 4$ satisfy the same constraints, but the first cannot be transformed into the second, because the only swap without self-loops would add an arc between 2 and 3, which are already linked.
+For model B, this does not hold in general: $1 \to 2 \to 3 \to 4$ and $1 \to 3 \to 2 \to 4$ have the same properties, but the first cannot be transformed into the second, because the only swap without self-loops would violate the merge rule by adding an arc between 2 and 3, which are already linked.
+We discuss this limitation in Section~\ref{sec:assumptions}.
 
 \paragraph{Cost.}
 We store the arcs in a hash table (for B with $n \le 15{,}000$, in faster $n \times n$ matrices), so a move takes $O(1)$ expected time and a random graph $O(k|E|)$, plus $\Theta(n^2)$ to create the matrices.
@@ -76,8 +84,9 @@ We use the $z$-score $z_i = (N_i-\mu_i)/\sigma_i$ and the significance profile $
 Triad $i$ is a \emph{motif} if $z_i > 2$ and an \emph{anti-motif} if $z_i < -2$.
 Larger networks tend to have larger $z$-scores; the $SP$ keeps only their relative size, so for RQ2 we compare networks through the Pearson correlation of their profiles.
 
-A theory is \emph{supported} on a network, under a given model, if all its predictions in Table~\ref{tab:pred} hold; otherwise we report the exceptions.
-Triadic closure and hierarchy make opposite predictions for 030C, which is closed but contradicts a ranking of its nodes, so at most one of them can be supported under the same model.
+A theory is \emph{supported} on a network, under a given model, if all its predictions in Table~\ref{tab:pred} hold in our results; otherwise we report the exceptions.
+Triadic closure and hierarchy make opposite predictions for 030C: it is closed, so closure expects it to be common, but it is a cycle ($A \to B \to C \to A$) where nobody is at the top, so hierarchy expects it to be rare.
+At most one of the two can therefore be supported under the same model.
 
 \begin{table}[h]
 \centering\small
@@ -97,12 +106,13 @@ Hierarchy \cite{leskovec2010signed} & arcs point to nodes of higher status & 030
 \subsection{Assumptions}\label{sec:assumptions}
 The null models rely on two assumptions:
 \begin{itemize}
-  \item the graphs reachable by chain B are representative of all the valid graphs with respect to the triad counts. On two small examples all of them are reachable (Section~\ref{sec:setup}), but we have no general proof;
+  \item chain B may not reach all the valid graphs (Section~\ref{sec:null}), so we assume that the ones it reaches have similar triad counts to the ones it does not, and thus that $\mu_i$ and $\sigma_i$ are reliable. In the small examples of Section~\ref{sec:setup} it reaches all of them;
   \item after $k|E|$ steps, the distribution of the triad counts is close to the stationary one. We verify this experimentally in Section~\ref{sec:conv}.
 \end{itemize}
 
 The interpretation of the $z$-scores has two limitations.
-First, $|z|>2$ is a conventional threshold, not an exact significance test: if the $z$-scores followed a standard normal distribution, about one of the 26 values of each network (13 triads, 2 models) would exceed it by chance.
+First, the threshold $|z| > 2$ is a convention, not an exact significance test: if the $z$-scores followed a standard normal distribution, about one of the 26 values of each network (13 triads, 2 models) would exceed it by chance.
 Second, the counts of different triads are not independent.
-In particular, model B fixes $W_{201}$ and the analogous sums, so the counts of the closed triads determine those of the open ones.
-Under B, a deficit of open triads does not therefore provide evidence for triadic closure that is independent of the excess of closed triads.
+For example, the total $W_{201} = N_{201} + N_{210} + 3N_{300}$ of Section~\ref{sec:counting} depends only on the number of mutual pairs of each node, so under model B it is the same in every random graph: if the closed triads 210 and 300 increase, the open triad 201 must decrease.
+The same holds for the other five open triads, each with its own total.
+Under B, a low number of open triads is therefore not additional evidence for triadic closure, but a consequence of the high number of closed ones.

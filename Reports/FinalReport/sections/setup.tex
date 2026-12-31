@@ -5,7 +5,7 @@
 \paragraph{Data and preprocessing.}
 We use five directed networks from SNAP \cite{snap2014} (Table~\ref{tab:data}).
 We preprocess them into simple digraphs: we ignore timestamps, merge repeated arcs, remove self-loops and relabel the nodes as $0,\dots,n-1$.
-For example CollegeMsg goes from 59{,}835 messages (i.e. the number of arcs initially) to 20{,}296 arcs, while email-Eu-core loses 642 self-loops, as a result 19 nodes, which are kept in $n$, are left without any edge.
+For example, CollegeMsg goes from 59{,}835 messages to 20{,}296 arcs, while email-Eu-core loses 642 self-loops, which leaves 19 nodes without arcs (we keep them in $n$).
 
 \begin{table}[h]
 \centering\small
@@ -28,19 +28,22 @@ ego-Twitter \cite{mcauley2012circles} & following & $A$ follows $B$ & 81{,}306 &
 A relationship is a static, unweighted arc: we lose time and the number of messages. wiki-Vote does not separate votes in favour and against. ego-Twitter is a union of ego networks, not a random sample of Twitter.
 
 \paragraph{Implementation and machines.}
-Python, with python-igraph \cite{csardi2006igraph} for counting and Numba to compile the loops of the two chains.
-\todo{Python 3.13, igraph 1.0, Numba 0.61. All the experiments, including the times of RQ3, ran on the same laptop: MacBook Pro 2018, Intel Core i9 6-core 2.9\,GHz, 32\,GB RAM.}
-The code is available at \url{https://github.com/StefiSte/LFN-Project}.
+The code is in Python 3.13 and is available at \url{https://github.com/StefiSte/LFN-Project}.
+Our census and the two chains are compiled with Numba 0.61, while for ESU and RAND-ESU we use python-igraph 1.0 \cite{csardi2006igraph}.
+All the experiments, including the times of RQ3, ran on the same laptop: a MacBook Pro 2018 with a 6-core Intel Core i9 at 2.9\,GHz and 32\,GB of RAM.
 
 \paragraph{Parameters.}
-$P = 100$ random graphs per network and model, each from an independent chain of $k|E|$ steps with its own seed.
-We used $k = 100$ which according to our convergence anlaysis (section 5.1) is enough to reach random graphs both for model A and model B.
-The main computational cost was generating the random graphs.
-%\todo{$k=100$ for all the networks. About 20 hours of computation on one core, run on 5 cores in one evening.}
+For each network and null model we generate $P = 100$ random graphs, each with an independent chain of $k|E|$ steps and its own seed.
+We use $k = 100$, which is well above what the chains need on our networks (Section~\ref{sec:conv}).
+Generating the random graphs was the main cost: about 5 hours, with several chains running in parallel.
+
+For RQ3 we compare four settings of RAND-ESU: three with $q = 0.1$, which cut at a single level, and one with $q = 0.01$, which cuts at the last two.
+Times and errors are measured on the real networks, over 20 runs for each setting; for the exact methods, whose counts never change, 3 runs are enough to measure the time.
+With two of the settings we also count the triads of all the random graphs, to check whether the $z$-scores lead to the same motifs.
 
 \paragraph{Validation.}
 \begin{itemize}
-  \item \emph{Samplers}: on graphs with 6--7 nodes, where all valid graphs can be listed, both chains reach every graph with equal frequency (chi-square test). \todo{Final code, 100 runs per valid graph with $100|E|$ steps. A: 1{,}519 valid graphs, 151{,}900 runs, $p=0.56$. B: 114 graphs, 11{,}400 runs, $p=0.99$ (6 nodes) and 1{,}224 graphs, 122{,}400 runs, $p=0.55$ (7 nodes).}
-  \item \emph{Counting}: the triad census matches a brute-force count on 300 random graphs with 3--11 nodes, and NetworkX on CollegeMsg.
+  \item \emph{Chains}: on graphs with 6--7 nodes we can list all the valid graphs. We ran each chain 100 times for every valid graph, and all of them were reached. A chi-square test does not reject the hypothesis that they are equally likely: $p = 0.56$ for A (1{,}519 valid graphs), $p = 0.99$ and $p = 0.55$ for B (114 and 1{,}224 valid graphs).
+  \item \emph{Counting}: our census gives exactly the same counts as a brute-force algorithm on 300 random graphs with 3--12 nodes, as igraph on all five networks and as NetworkX on CollegeMsg.
   \item \emph{Data structures}: in model B, matrices and hash tables return the same random graph for the same seed.
 \end{itemize}
