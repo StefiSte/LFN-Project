@@ -2,10 +2,27 @@
 %=====================================================================
 \section{Discussion and Conclusions}
 %=====================================================================
-\todo{One short paragraph per RQ: the answer, and how sure we are of it. Say clearly which of our expectations turned out to be wrong.}
+\paragraph{RQ1: social theories.}
+Reciprocity is present on all five networks.
+Triadic closure is present on four, with one exception on wiki-Vote, and it is not a side effect of reciprocity, because it remains when the random graphs have the same mutual pairs as the real network.
+Hierarchy holds under both models only on wiki-Vote, where an arc is a vote.
+This is our most solid result: on these four networks even the smallest $|z|$ under model B is 5.7, far above the threshold of 2.
+
+\paragraph{RQ2: kind of relationship.}
+Knowing the kind of relationship is not enough to predict the fingerprint.
+Two of our expectations were wrong: the two communication networks are not similar but almost opposite, and soc-Epinions1 does not share hierarchy with wiki-Vote.
+Instead, three networks with different relationships have almost the same fingerprint.
+CollegeMsg suggests that the way people find each other also matters, but for now this is only a hypothesis.
+
+\paragraph{RQ3: exact vs.\ approximate counting.}
+For groups of three, approximation is not worth it.
+RAND-ESU is faster than ESU, but it can give the wrong answer when a network is close to its random graphs, as CollegeMsg is.
+A better exact algorithm is faster than both, with no error.
 
 \paragraph{Limitations.}
-\todo{Only the consequences on our conclusions, the assumptions are already in Sections~\ref{sec:assumptions} and~\ref{sec:setup}. The main one for RQ2: only communication has two networks, so ``same relationship, same fingerprint'' is tested on a single pair.}
+The main one concerns RQ2: only communication has two networks, so ``same relationship, same fingerprint'' is tested on a single pair.
+Moreover, one of the two is CollegeMsg, where the differences from the random graphs are small, and our explanation for its profile comes from an analysis made after seeing the result.
+Finally, ego-Twitter is built from the contacts of some chosen users and the links among them, so it may show more closure than the real and complete Twitter network.
 
 \paragraph{Future work.}
-\todo{1--2 lines: 4-node motifs, more networks per kind of relationship.}
+We would add more networks for each kind of relationship, to answer RQ2 properly, and study groups of four nodes, which are many more: there approximate counting could really be useful.

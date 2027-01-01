@@ -6,7 +6,18 @@
 % then the explanation.
 
 \subsection{How many steps are needed?}\label{sec:conv}
-\todo{3--4 lines on Figure~\ref{fig:conv}. In all 10 cases the distance is below 2 after $2|E|$ steps, and stays around 1: we use $100|E|$, 50 times more. Rejected moves: between 2\% (ego-Twitter) and 30\% (email-Eu-core, B). The merge rule rejects 12\% of the moves on email-Eu-core, 7\% on CollegeMsg, 4\% on wiki-Vote and less than 2\% on the two large networks.}
+On our networks $2|E|$ steps are enough to forget the real network; we use $100|E|$, which is 50 times more.
+
+To check this, for each network and model we start 5 chains from the real network and count their triads at 8 moments, from $0.5|E|$ to $100|E|$ steps.
+Each time we compare the mean count of the 5 chains with the mean of the $P = 100$ random graphs: their distance, in standard deviations, tells us how far the chains still are from a typical random graph.
+We do this for all 13 triads and keep the largest distance, that is the worst case (Figure~\ref{fig:conv}).
+
+At the beginning the distance is very large, from 13 to about 360{,}000 standard deviations, because the chains are still equal to the real network.
+After $2|E|$ steps it is below 2 in all 10 cases, and it never goes above 2 again: the chains have become typical random graphs.
+This is not a proof of convergence, but it shows that the triad counts, the only thing we use, have stopped moving away from the real network.
+
+Some steps are rejected and leave the graph as it is: from about 2\% on ego-Twitter to 30\% on email-Eu-core with model B, where the merge rule alone rejects 12\%.
+Even in the worst case, 70\% of the steps change the graph, so $100|E|$ steps leave a wide margin.
 
 \begin{figure}[h]
 \centering
