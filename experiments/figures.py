@@ -99,7 +99,7 @@ def profiles_figure(model="B"):
     correlation = {(r["network 1"], r["network 2"]): float(r["correlation"])
                    for r in read("correlations.csv") if r["model"] == model}
 
-    fig, (left, right) = plt.subplots(1, 2, figsize=(6.7, 2.2), width_ratios=[1.75, 1])
+    fig, (left, right) = plt.subplots(1, 2, figsize=(6.7, 1.9), width_ratios=[1.75, 1])
     fig.subplots_adjust(wspace=0.42)
     x = np.arange(len(CONNECTED))
     left.axhline(0, color="#c2c2c2", linewidth=0.8)
@@ -172,7 +172,7 @@ def zscores_table():
                 + [line(t, t) for t in CLOSED] + [r"\midrule", line("|M|", "$|M|$")])
 
 
-def counting_table(networks=("CollegeMsg", "wiki-Vote", "ego-Twitter")):
+def counting_table(networks=("CollegeMsg", "ego-Twitter")):
     rows = read("counting.csv")
     same = {(r["network"], r["method"].replace("cut", "RAND-ESU")): r["same class"]
             for r in read("rand_esu.csv") if r["model"] == "B"}
@@ -191,8 +191,9 @@ def counting_table(networks=("CollegeMsg", "wiki-Vote", "ego-Twitter")):
         if lines:
             lines.append(r"\midrule")
         esu = np.mean([float(r["seconds"]) for r in mine if r["method"] == "ESU"])
+        # of RAND-ESU, only the settings used on the random graphs too
         for i, method in enumerate(m for m in dict.fromkeys(r["method"] for r in mine)
-                                   if m != "igraph census"):
+                                   if m in ("fast census", "ESU") or (network, m) in same):
             runs = [r for r in mine if r["method"] == method]
             seconds = np.mean([float(r["seconds"]) for r in runs])
             if method.startswith("RAND-ESU"):
@@ -201,7 +202,7 @@ def counting_table(networks=("CollegeMsg", "wiki-Vote", "ego-Twitter")):
                 q = f"{np.prod([1 - float(c) for c in cuts]):g}"
                 error = (f"{100 * np.mean([float(r['mean error']) for r in runs]):.1f}\\% / "
                          f"{100 * np.max([float(r['max error']) for r in runs]):.1f}\\%")
-                classes = f"{same[network, method]}\\,/\\,13" if (network, method) in same else "--"
+                classes = f"{same[network, method]}\\,/\\,13"
             else:
                 label = "Our census" if method == "fast census" else method
                 q, error, classes = "1", "exact", "13\\,/\\,13"
