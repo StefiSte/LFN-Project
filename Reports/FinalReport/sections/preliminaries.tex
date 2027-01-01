@@ -3,14 +3,10 @@
 \section{Preliminaries}\label{sec:prelim}
 %=====================================================================
 \paragraph{Notation.}
-Let $G=(V,E)$ be a simple digraph with $n=|V|$ nodes. We split its arcs into the set $M$ of \emph{mutual pairs} and the set $O$ of \emph{one-way arcs}:
-\[
-M = \{\{u,v\} \mid (u,v) \in E \land (v,u) \in E\}, \qquad
-O = \{(u,v) \mid (u,v) \in E \land (v,u) \notin E\}.
-\]
-Pairs in $M$ are unordered, so each one corresponds to two arcs and $|E| = 2|M|+|O|$. The \emph{reciprocity} $r = 2|M|/|E|$ is the fraction of arcs that are returned.
+Let $G=(V,E)$ be a simple digraph with $n=|V|$ nodes. We split its arcs into the set $M$ of \emph{mutual pairs} $\{u,v\}$, with both $(u,v)$ and $(v,u)$ in $E$, and the set $O$ of \emph{one-way arcs}, whose reverse is not in $E$, so $|E| = 2|M|+|O|$.
+The \emph{reciprocity} $r = 2|M|/|E|$ is the fraction of arcs that are returned.
 \paragraph{Triads.}
-A triad is the subgraph \emph{induced} by three nodes. Up to isomorphism there are 16 classes, named by their number of Mutual, Asymmetric and Null pairs \cite{davis1972ranked,holland1976local}. We analyse the 13 connected ones (Figure~\ref{fig:triads}), as in \cite{milo2004superfamilies}: the counts of the other three (003, 012, 102) follow from $n$, $|M|$, $|O|$ and the other 13.
+A triad is the subgraph \emph{induced} by three nodes. Up to isomorphism there are 16 classes, named by their number of Mutual, Asymmetric and Null pairs \cite{davis1972ranked,holland1976local}. We analyse the 13 connected ones (Figure~\ref{fig:triads}), as in \cite{milo2004superfamilies}, and call $N_i$ the number of induced occurrences of triad $i$ in $G$.
 
 \begin{figure}[h]
 \centering
@@ -31,5 +27,3 @@ A triad is the subgraph \emph{induced} by three nodes. Up to isomorphism there a
 \label{fig:triads}
 \end{figure}
 
-\paragraph{Computational problem.}
-Given $G$, compute the number $N_i$ of induced occurrences of each connected triad $i$, and decide whether $N_i$ is significantly larger or smaller than in a random graph with the same constraints as $G$ (Section~\ref{sec:null}).

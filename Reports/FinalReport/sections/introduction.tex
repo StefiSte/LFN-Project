@@ -8,8 +8,7 @@ Sociologists in the 1970s (Davis, Holland \& Leinhardt) \cite{davis1972ranked,ho
 Our aim is to study which 3-node patterns are statistically significant in social networks, and whether they match three classic theories: \emph{reciprocity} (links tend to be returned), \emph{triadic closure} (the friends of my friends tend to become my friends \cite{granovetter1973}) and \emph{hierarchy} (links tend to point towards people with a higher status \cite{leskovec2010signed}).
 Comparing the counts with those of random networks, instead of just counting, is fundamental to understand if a pattern is a special feature of a network rather than chance.
 Compared to the original studies, which used small groups of people, we use five much bigger online networks, with different kinds of relationships: two of communication, one of voting, one of trust and one of following.
-On large networks the running time becomes a problem, because every network has to be counted once, plus once for each of its random versions.
-For this reason we also compare exact counting with a faster approximate method, to see if both lead to the same conclusions.
+Since each network must be counted together with many random versions of it, we also compare exact counting with a faster approximate method.
 
 We study the following research questions.
 \begin{enumerate}[label=\textbf{RQ\arabic*.}]

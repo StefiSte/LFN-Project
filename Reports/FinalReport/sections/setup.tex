@@ -5,7 +5,6 @@
 \paragraph{Data and preprocessing.}
 We use five directed networks from SNAP \cite{snap2014} (Table~\ref{tab:data}).
 We preprocess them into simple digraphs: we ignore timestamps, merge repeated arcs, remove self-loops and relabel the nodes as $0,\dots,n-1$.
-For example, CollegeMsg goes from 59{,}835 messages to 20{,}296 arcs, while email-Eu-core loses 642 self-loops, which leaves 19 nodes without arcs (we keep them in $n$).
 
 \begin{table}[h]
 \centering\small
@@ -37,13 +36,9 @@ For each network and null model we generate $P = 100$ random graphs, each with a
 We use $k = 100$, which is well above what the chains need on our networks (Section~\ref{sec:conv}).
 Generating the random graphs was the main cost: about 5 hours, with several chains running in parallel.
 
-For RQ3 we compare four settings of RAND-ESU: three with $q = 0.1$, which cut at a single level, and one with $q = 0.01$, which cuts at the last two.
-Times and errors are measured on the real networks, over 20 runs for each setting; for the exact methods, whose counts never change, 3 runs are enough to measure the time.
-With two of the settings we also count the triads of all the random graphs, to check whether the $z$-scores lead to the same motifs.
+For RQ3 we compare two settings of RAND-ESU with $q = 0.1$, which cut at the second or at the last level.
+Times and errors are measured on the real networks (20 runs for each setting, 3 for the exact methods); then we use both settings to count the triads of all the random graphs, to check whether the $z$-scores lead to the same motifs.
 
 \paragraph{Validation.}
-\begin{itemize}
-  \item \emph{Chains}: on graphs with 6--7 nodes we can list all the valid graphs. We ran each chain 100 times for every valid graph, and all of them were reached. A chi-square test does not reject the hypothesis that they are equally likely: $p = 0.56$ for A (1{,}519 valid graphs), $p = 0.99$ and $p = 0.55$ for B (114 and 1{,}224 valid graphs).
-  \item \emph{Counting}: our census gives exactly the same counts as a brute-force algorithm on 300 random graphs with 3--12 nodes, as igraph on all five networks and as NetworkX on CollegeMsg.
-  \item \emph{Data structures}: in model B, matrices and hash tables return the same random graph for the same seed.
-\end{itemize}
+On graphs with 6--7 nodes, where we can list all the valid graphs, we ran each chain 100 times for every valid graph: all of them were reached, and a chi-square test does not reject the hypothesis that they are equally likely ($p = 0.56$ for A, $p = 0.99$ and $p = 0.55$ for B on two different graphs).
+Our census gives exactly the same counts as a brute-force algorithm on 300 random graphs with 3--12 nodes, and as igraph on all five networks.

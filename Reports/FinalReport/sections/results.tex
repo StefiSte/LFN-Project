@@ -7,24 +7,10 @@
 
 \subsection{How many steps are needed?}\label{sec:conv}
 On our networks $2|E|$ steps are enough to forget the real network; we use $100|E|$, which is 50 times more.
-
-To check this, for each network and model we start 5 chains from the real network and count their triads at 8 moments, from $0.5|E|$ to $100|E|$ steps.
-Each time we compare the mean count of the 5 chains with the mean of the $P = 100$ random graphs: their distance, in standard deviations, tells us how far the chains still are from a typical random graph.
-We do this for all 13 triads and keep the largest distance, that is the worst case (Figure~\ref{fig:conv}).
-
-At the beginning the distance is very large, from 13 to about 360{,}000 standard deviations, because the chains are still equal to the real network.
-After $2|E|$ steps it is below 2 in all 10 cases, and it never goes above 2 again: the chains have become typical random graphs.
-This is not a proof of convergence, but it shows that the triad counts, the only thing we use, have stopped moving away from the real network.
-
-Some steps are rejected and leave the graph as it is: from about 2\% on ego-Twitter to 30\% on email-Eu-core with model B, where the merge rule alone rejects 12\%.
-Even in the worst case, 70\% of the steps change the graph, so $100|E|$ steps leave a wide margin.
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.95\textwidth]{generated/convergence}
-\caption{Distance of 5 chains from a random graph: $|\bar N_i - \mu_i|/\sigma_i$, where $\bar N_i$ is the mean count of the 5 chains, for the triad where it is largest. Step 0 is the real network; the dashed line is 2.}
-\label{fig:conv}
-\end{figure}
+To check this, we start 5 chains from the real network and count their triads after $0.5|E|$ to $100|E|$ steps.
+Each time we measure the distance, in standard deviations, between the mean count of the 5 chains and the mean of the $P = 100$ random graphs, and keep the largest over the 13 triads.
+At the beginning the distance is between 13 and 360{,}000, depending on the network and the model; after $2|E|$ steps it is below 2 in all 10 cases, and it never goes above 2 again.
+This is not a proof of convergence, but it shows that the triad counts, the only thing we use, have stopped changing.
 
 \subsection{RQ1: social theories}
 \begin{table}[t]
@@ -45,7 +31,7 @@ Even in the worst case, 70\% of the steps change the graph, so $100|E|$ steps le
 Reciprocity is supported on all five networks, but not with the same strength.
 On four networks 41--71\% of the arcs are returned, and the mutual pairs are from 5.5 times (email-Eu-core, 8{,}865 vs.\ 1{,}617) to 153 times (ego-Twitter, 425{,}839 vs.\ 2{,}782) the mean of model A.
 On wiki-Vote only 6\% of the arcs are returned: people vote for a candidate administrator, and voters are often not candidates themselves, so their vote cannot be returned.
-Even there, the mutual pairs are 2{,}927 against a mean of 918, that is $z = 70.8$, the lowest value of the five networks (Table~\ref{tab:z}): reciprocity is stronger than chance everywhere, even where it is rare.
+Even there, the mutual pairs are 2{,}927 against a mean of 918, that is $z = 70.8$, the lowest value of the five networks (Table~\ref{tab:z}).
 
 \paragraph{Triadic closure.}
 Under model B, triadic closure is fully supported on three networks out of five: on email-Eu-core, soc-Epinions1 and ego-Twitter all 13 triads follow the prediction.
@@ -55,21 +41,17 @@ CollegeMsg does the exact opposite: two students who write to the same person wr
 \paragraph{Hierarchy.}
 wiki-Vote is the only network where hierarchy is supported under both models (on ego-Twitter it holds only under A).
 Compared with model B, wiki-Vote has 65\% more transitive triangles 030T ($A \to B$, $B \to C$, $A \to C$), where $C$ is at the top, and 23\% fewer cycles 030C ($A \to B \to C \to A$), where nobody is at the top: this makes sense, because people vote to assign a position of status.
-On email-Eu-core, soc-Epinions1 and ego-Twitter relationships are more often between equals, as the high reciprocity suggests, and both are common; on CollegeMsg, where there are few triangles, both are rare.
 A trace of hierarchy remains, however: on all five networks 030T is favoured more than 030C.
 
 \paragraph{Reciprocity or groups of three?}
-Are groups of three common only because people return links in pairs?
-On four networks out of five they are not.
+On four networks out of five, groups of three are not common only because people return links in pairs.
 Take the triad 300, three people who all return each other's links.
 email-Eu-core has 34{,}185 of them, against 873 under A and 15{,}459 under B: even with the same mutual pairs, they are still more than twice as many.
 CollegeMsg has 2{,}491, against 78 under A and 2{,}662 under B: the excess disappears.
 Model B was therefore essential: with A alone, the open triads 111D, 111U and 201 are also motifs on all the networks, and we would have concluded that triadic closure does not hold.
 
 \subsection{RQ2: kind of relationship}\label{sec:rq2}
-The answer is no: in our data, two networks with the same kind of relationship do not necessarily have the same fingerprint.
-We compare their significance profiles under model B (Figure~\ref{fig:sp}).
-
+The answer is no, as the significance profiles under model B show (Figure~\ref{fig:sp}).
 The only pair with the same kind of relationship is the communication one, email-Eu-core and CollegeMsg.
 In the proposal we expected it to be the most similar, but the two profiles are almost opposite ($-0.89$): closed triads are common on the former, open ones on the latter.
 An additional analysis, made after seeing this result, suggests that this is due to a few very active users of CollegeMsg: without the 5\% of nodes with the highest degree, closed triads go from 0.81 to 1.66 times those of the random graphs.
@@ -77,13 +59,11 @@ Removing these nodes increases closure on the other networks too, but only here 
 A possible reason is that users could search profiles and write to anyone, without a common contact \cite{panzarasa2009collegemsg}.
 The same paper reports more clustering than in random networks with the same degree distribution, but we could not reproduce that comparison.
 
-Conversely, email-Eu-core, soc-Epinions1 and ego-Twitter represent three different relationships, but have almost the same profile (0.99), even though ego-Twitter has about 80 times the nodes of email-Eu-core.
+Conversely, email-Eu-core, soc-Epinions1 and ego-Twitter represent three different relationships, but have almost the same profile (0.99).
 We also expected wiki-Vote and soc-Epinions1 to share hierarchy, since votes and trust often go to more experienced people.
-Their profiles are indeed similar (0.83), but for another reason: the cycles 030C, which hierarchy predicts to be rare, are 23\% fewer than under model B on wiki-Vote, but 43\% more on soc-Epinions1.
-What they share is triadic closure, and for this reason wiki-Vote is almost as similar to email-Eu-core (0.81) and ego-Twitter (0.80).
+Their profiles are indeed similar (0.83), but what they share is triadic closure: the cycles 030C, which hierarchy predicts to be rare, are 23\% fewer than under model B on wiki-Vote, but 43\% more on soc-Epinions1.
 
 The fingerprint thus seems to depend more on the tendency to form groups than on the kind of relationship.
-This must be read with care, because only communication is represented by two networks.
 
 \begin{figure}[h]
 \centering
@@ -95,9 +75,8 @@ This must be read with care, because only communication is represented by two ne
 \subsection{RQ3: exact vs.\ approximate counting}
 RAND-ESU is faster than ESU, but it does not always find the same motifs (Table~\ref{tab:rq3}).
 With $q = 0.1$ it visits on average one triad out of ten, and the result depends on where the search is cut.
-At the last level it is 2--4 times faster than ESU, with a mean error of up to 5.5\%; at the second level it is 9--10 times faster, but the error reaches 8.3\%; cutting at the first level is not worth it, because the time is almost the same as at the second but the error is 4--12 times larger.
-Combining the estimates of several runs reduces the error, but the time grows in proportion: with only 10 runs RAND-ESU already costs at least as much as ESU, which is exact.
-With the cuts at the last and at the second level, on wiki-Vote and ego-Twitter 10--13 triads out of 13 keep the class of the exact count, on CollegeMsg only 5 and 3.
+At the last level it is 2--4 times faster than ESU, with a mean error of up to 5.5\%; at the second level it is 9--10 times faster, but the error reaches 8.3\%.
+With the cuts at the last and at the second level, on wiki-Vote (not in the table) and ego-Twitter 10--13 triads out of 13 keep the class of the exact count, on CollegeMsg only 5 and 3.
 The reason is that CollegeMsg differs little from the random graphs: the open triads, for example, are only 0.5--4\% more than under model B, and the error of RAND-ESU is enough to hide such a small difference.
 For groups of three, approximation is therefore not needed: our census is exact and takes 0.42 seconds on ego-Twitter, the largest network, against 38 for ESU and 4 for RAND-ESU with the cut at the second level.
 
